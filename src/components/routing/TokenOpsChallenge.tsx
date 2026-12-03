@@ -1105,6 +1105,7 @@ export function TokenOpsChallenge({
     goalsTotal > 0 ? Math.round((goalsDone / goalsTotal) * 100) : 0;
   const allMet = goalsDone === goalsTotal && goalsTotal > 0;
   const savePct = Math.round((1 - result.bill / result.base) * 100);
+  const startPer = result.base / result.V;
   const utilPct = Math.min(999, Math.round(result.u * 100));
   const insights = useMemo(
     () => buildWhatIfInsights(workload, controls, goals, lastKey),
@@ -1378,7 +1379,7 @@ export function TokenOpsChallenge({
               <TextInput
                 label="Engine"
                 value={scene.factory}
-                placeholder="e.g. Private AI cluster"
+                placeholder="e.g. Enterprise AI factory"
                 onChange={(event) => {
                   const next = event.target.value;
                   const trimmed = next.trim();
@@ -1441,32 +1442,34 @@ export function TokenOpsChallenge({
             </LeverStack>
           </ControlSection>
 
-          <OptimizeCard role="region" aria-label="Optimize">
+          <OptimizeCard role="region" aria-label="TokenHub Optimize — Vision beyond 2027">
             <OptimizeInner>
               <OptimizeEyebrow>
                 <OptimizeEyebrowLabel>
                   <InlineIcon>
                     <Sparkles aria-hidden />
                   </InlineIcon>
-                  Optimize
+                  TokenHub Optimize
                 </OptimizeEyebrowLabel>
-                <OptimizeDemoPill>Demo</OptimizeDemoPill>
+                <OptimizeDemoPill>Vision · Beyond 2027</OptimizeDemoPill>
               </OptimizeEyebrow>
-              <OptimizeTitle>Let TokenOps tune this run</OptimizeTitle>
+              <OptimizeTitle>Auto-route & cache requests</OptimizeTitle>
               <OptimizeCaption>
-                Auto-balance model and placement against your goals.
+                Route easier requests to smaller models with response caching (~40% fewer tokens).
               </OptimizeCaption>
               <OptimizeAction>
                 <OptimizeActionLabel>
                   {controls.t ? 'On' : 'Off'}
                 </OptimizeActionLabel>
                 <Switch
-                  aria-label="TokenOps optimize"
+                  aria-label="TokenHub Optimize (Vision · Beyond 2027)"
                   checked={controls.t}
                   onCheckedChange={(next) => setControl('t', next)}
                 />
               </OptimizeAction>
-              <OptimizeCaption>*Demo only. Feature coming soon.</OptimizeCaption>
+              <OptimizeCaption>
+                Longer-term vision beyond 2027. 2027 savings come from model size and placement above.
+              </OptimizeCaption>
             </OptimizeInner>
           </OptimizeCard>
         </ControlPanel>
@@ -1515,6 +1518,9 @@ export function TokenOpsChallenge({
               </BillBlock>
               <PerUnit>
                 {dollars(result.per)} per {workload.unit}
+                {result.per < startPer - 0.004
+                  ? `, down from ${dollars(startPer)}`
+                  : ''}
               </PerUnit>
             </BillHero>
 

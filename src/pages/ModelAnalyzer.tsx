@@ -12,6 +12,7 @@ import { ArrowDown, ArrowUp } from 'lucide-react';
 import styled from 'styled-components';
 import { StackedBarChart, type StackedBarSeries } from '../charts/StackedBarChart';
 import { modelBadgeColor, modelChartColors } from '../data/modelColors';
+import { INVENTORY_ASSUMPTIONS, brightsky } from '../data/scenarioEconomics';
 import {
   CellBadge,
   MetricCard,
@@ -37,30 +38,30 @@ const MODELS: ModelInfo[] = [
     id: 'claude-sonnet',
     name: 'Claude Sonnet 4.6',
     provider: 'Public cloud',
-    perMillion: 25.32,
+    perMillion: INVENTORY_ASSUMPTIONS.sonnetBlendedPerMillion,
   },
   {
     id: 'llama-70b',
     name: 'Llama 3.3 70B Instruct',
     provider: 'Lenovo infrastructure',
-    perMillion: 3.82,
+    perMillion: 1.71,
   },
   {
     id: 'llama-405b',
     name: 'Llama 3.1 405B Instruct',
     provider: 'In-country',
-    perMillion: 13.3,
+    perMillion: 2.76,
   },
   {
     id: 'qwen-8b',
     name: 'Qwen 8B',
     provider: 'Self-hosted',
-    perMillion: 1.8,
+    perMillion: 0.8,
   },
 ];
 
-/** Brightsky starting monthly total; alternatives scale from rate. */
-const FRONTIER_COST = 240000;
+/** Brightsky starting monthly cloud spend (1M chats × 35K tokens at $6/1M Sonnet). */
+const FRONTIER_COST = brightsky.starting.cloudCost;
 
 const MODEL_OPTIONS = MODELS.map((item) => ({ value: item.id, label: item.name }));
 
@@ -242,7 +243,11 @@ export function ModelAnalyzer() {
             </CellBadge>
           }
         />
-        <MetricCard label="Current cost" value={formatMoney(currentCost)} caption="July 2024" />
+        <MetricCard
+          label="Current cost"
+          value={formatMoney(currentCost)}
+          caption={`Prices as of ${INVENTORY_ASSUMPTIONS.priceAsOf}`}
+        />
         <MetricCard
           label="Cost on cheapest alternative"
           value={formatMoney(cheapestCost)}
@@ -262,8 +267,8 @@ export function ModelAnalyzer() {
           showLegend={false}
           formatLabel={formatChartLabel}
           yMin={0}
-          yMax={20}
-          yInterval={10}
+          yMax={8}
+          yInterval={2}
           height={290}
           ariaLabel="Effective price per one million tokens for each model at the current usage mix"
         />

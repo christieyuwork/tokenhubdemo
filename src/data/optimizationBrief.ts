@@ -56,7 +56,7 @@ export function optimizationBrief(): OptimizationFact[] {
       tab: 'Model analyzer',
       label: 'Price ladder',
       detail:
-        'Claude Sonnet 4.6 ≈ $25.32 / 1M · Llama 3.3 70B mid-tier · Qwen 8B lowest for simple lookups.',
+        'Claude Sonnet 4.6 ≈ $6.00 / 1M (3:1 mix) · Llama 3.1 405B ≈ $2.76 / 1M · Llama 3.3 70B ≈ $1.71 / 1M · Qwen 8B lowest for simple lookups.',
     },
     {
       tab: 'Model analyzer',

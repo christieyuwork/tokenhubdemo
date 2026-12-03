@@ -71,59 +71,59 @@ const MODEL_ROWS: ModelRow[] = [
     id: 'claude-sonnet',
     model: 'Claude Sonnet 4.6',
     provider: 'Public cloud',
-    inputTokens: '28.0B',
-    cachedTokens: '2.1B',
-    outputTokens: '0.80B',
+    inputTokens: '97.5B',
+    cachedTokens: '0.0B',
+    outputTokens: '32.5B',
     requests: '1.50M',
     cost: '$780,000',
     costValue: 780000,
-    perMillion: '$25.32',
+    perMillion: '$6.00',
   },
   {
     id: 'llama-405b',
     model: 'Llama 3.1 405B Instruct',
     provider: 'Lenovo / in-country',
-    inputTokens: '18.0B',
-    cachedTokens: '1.2B',
-    outputTokens: '0.45B',
+    inputTokens: '71.25B',
+    cachedTokens: '0.0B',
+    outputTokens: '23.75B',
     requests: '0.60M',
     cost: '$262,000',
     costValue: 262000,
-    perMillion: '$13.30',
+    perMillion: '$2.76',
   },
   {
     id: 'llama-70b',
     model: 'Llama 3.3 70B Instruct',
     provider: 'Lenovo infrastructure',
-    inputTokens: '12.0B',
-    cachedTokens: '3.4B',
-    outputTokens: '0.30B',
+    inputTokens: '26.25B',
+    cachedTokens: '0.0B',
+    outputTokens: '8.75B',
     requests: '1.00M',
     cost: '$60,000',
     costValue: 60000,
-    perMillion: '$3.82',
+    perMillion: '$1.71',
   },
   {
     id: 'coding-pgx',
     model: 'Coding agent + ThinkStation PGX',
     provider: 'Public cloud + ThinkStation PGX',
-    inputTokens: '4.2B',
-    cachedTokens: '0.40B',
-    outputTokens: '0.20B',
+    inputTokens: '18.75B',
+    cachedTokens: '0.0B',
+    outputTokens: '6.25B',
     requests: '0.25M',
     cost: '$154,000',
     costValue: 154000,
-    perMillion: '$34.22',
+    perMillion: '$6.16',
   },
 ];
 
 const TOTAL = {
-  inputTokens: '62.2B',
-  cachedTokens: '7.1B',
-  outputTokens: '1.75B',
+  inputTokens: '213.75B',
+  cachedTokens: '0.0B',
+  outputTokens: '71.25B',
   requests: '3.35M',
-  cost: '$1,156,000',
-  perMillion: '$16.30',
+  cost: '$1,256,000',
+  perMillion: '$4.41',
 };
 
 const ALL = 'all';
@@ -291,8 +291,8 @@ export function CostByModel() {
         }
       />
       <MetricGrid>
-        <MetricCard label="Total cost" value="$1.16M" caption="all workloads" />
-        <MetricCard label="Total tokens" value="71.0B" caption="input, cached and output" />
+        <MetricCard label="Total cost" value="$1.26M" caption="all workloads" />
+        <MetricCard label="Total tokens" value="285.0B" caption="3:1 input/output mix" />
         <MetricCard label="Requests" value="3.35M" caption="all models" />
         <MetricCard
           label="Cost / chat"

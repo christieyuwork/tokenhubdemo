@@ -169,7 +169,7 @@ export function buildWhatIfInsights(
   for (const check of unmet) {
     if (check.id === 'cost') {
       recommendations.push(
-        `Lower cost per ${workload.unit}: shrink model size, move more work to your factory, or turn TokenOps optimize on.`,
+        `Lower cost per ${workload.unit}: shrink model size or move more work to your Enterprise AI factory.`,
       );
     } else if (check.id === 'latency') {
       recommendations.push(
@@ -188,7 +188,7 @@ export function buildWhatIfInsights(
 
   if (result.uw > 1) {
     recommendations.push(
-      'Factory is over capacity — turn optimize on or send some load back to cloud.',
+      'Enterprise AI factory is over capacity — step down model size or shift some load back to cloud.',
     );
   }
 

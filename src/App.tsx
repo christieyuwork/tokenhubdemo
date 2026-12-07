@@ -8,6 +8,7 @@ import { Alerts } from './pages/Alerts';
 import { Caching } from './pages/Caching';
 import { CategoryLanding, isCategoryLanding } from './pages/CategoryLanding';
 import { Connections } from './pages/Connections';
+import { CostByBusinessGroup } from './pages/CostByBusinessGroup';
 import { CostByModel } from './pages/CostByModel';
 import { CostByTrace } from './pages/CostByTrace';
 import { Dashboard } from './pages/Dashboard';
@@ -181,6 +182,7 @@ export default function App() {
                     switcherLabel="Cost views"
                   >
                     {section === 'cost-by-model' ? <CostByModel /> : null}
+                    {section === 'cost-by-business-group' ? <CostByBusinessGroup /> : null}
                     {section === 'cost-by-trace' ? <CostByTrace /> : null}
                     {section === 'invoice-reconciliation' ? <InvoiceReconciliation /> : null}
                     {section === 'pricing-and-rates' ? <PricingAndRates /> : null}

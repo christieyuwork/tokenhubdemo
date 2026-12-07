@@ -47,6 +47,7 @@ export const navGroups: NavGroup[] = [
     icon: cost,
     items: [
       { value: 'cost-by-model', label: 'Cost by model' },
+      { value: 'cost-by-business-group', label: 'Cost by business group' },
       { value: 'cost-by-trace', label: 'Cost by trace' },
       { value: 'invoice-reconciliation', label: 'Invoice reconciliation' },
       { value: 'pricing-and-rates', label: 'Pricing and rates' },

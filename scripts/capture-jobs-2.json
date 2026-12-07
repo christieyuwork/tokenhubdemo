@@ -1,0 +1,12 @@
+[
+  {"screen":"Invoice reconciliation","nav":"invoice-reconciliation","viewport":"Mobile","width":390,"captureId":"1905dc6d-8d8b-488a-beb0-ca63e2634f91"},
+  {"screen":"Pricing and rates","nav":"pricing-and-rates","viewport":"Desktop","width":1440,"captureId":"e81a493a-4df5-4e02-80b0-8f39ea2ed4b2"},
+  {"screen":"Pricing and rates","nav":"pricing-and-rates","viewport":"Mobile","width":390,"captureId":"bfd7ff73-eebb-4359-aa8d-ca60b33f479d"},
+  {"screen":"Optimization","nav":"optimization","viewport":"Desktop","width":1440,"captureId":"4553c909-3a57-48e7-bde2-6ec8d2abca52"},
+  {"screen":"Optimization","nav":"optimization","viewport":"Mobile","width":390,"captureId":"dc9815dd-4244-49b9-8774-b02f625e6cbc"},
+  {"screen":"Intelligent routing","nav":"intelligent-routing","viewport":"Desktop","width":1440,"captureId":"6bf5f50a-258c-4337-a586-1960e5a0ba11"},
+  {"screen":"Intelligent routing","nav":"intelligent-routing","viewport":"Mobile","width":390,"captureId":"b8456c46-6ec5-43ca-a6fb-dcc153aec2a4"},
+  {"screen":"Prompt lab","nav":"prompt-lab","viewport":"Desktop","width":1440,"captureId":"6843b5d9-b7cc-49fa-bdde-5204b5f77664"},
+  {"screen":"Prompt lab","nav":"prompt-lab","viewport":"Mobile","width":390,"captureId":"f901b0ce-1ce6-4806-a966-de4f7f78e1cf"},
+  {"screen":"Routing decisions","nav":"routing-decisions","viewport":"Desktop","width":1440,"captureId":"42987441-67d2-405e-932b-47c12c046406"}
+]

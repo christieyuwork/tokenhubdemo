@@ -5,9 +5,8 @@ import styled from 'styled-components';
 import { modelBadgeColor } from '../../data/modelColors';
 import { formatCostPerUnit } from '../../data/scenarioEconomics';
 import {
-  evaluatePrompt,
+  evaluationForDecision,
   getPolicy,
-  promptForDecision,
   type RoutingDecisionRecord,
 } from '../../data/routingDemo';
 import {
@@ -42,23 +41,23 @@ const StoryCopy = styled.p`
   line-height: 1.45;
 `;
 
-const GraphSlot = styled.div<{ $compact?: boolean }>`
+const GraphSlot = styled.div`
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  height: ${({ $compact }) => ($compact ? '160px' : '200px')};
-  max-height: ${({ $compact }) => ($compact ? '160px' : '200px')};
   padding: var(--space-100) var(--space-150);
   overflow: hidden;
   border: var(--stroke-100) solid var(--color-stroke-border-low);
   border-radius: var(--radius-200);
   background: var(--color-surfaces-canvas);
 
+  /* Let RouterLaneGraph size by width so the SVG fills this panel
+     instead of letterboxing inside a fixed height. */
   & > * {
-    flex: 1 1 auto;
-    min-height: 0;
+    width: 100%;
+    min-width: 0;
   }
 `;
 
@@ -109,10 +108,7 @@ export function RecentDecisionsTable({
   );
 
   const expandedEvaluation = useMemo(
-    () =>
-      expandedRow
-        ? evaluatePrompt(promptForDecision(expandedRow), expandedRow.policyId)
-        : null,
+    () => (expandedRow ? evaluationForDecision(expandedRow) : null),
     [expandedRow],
   );
 
@@ -277,7 +273,7 @@ export function RecentDecisionsTable({
                       </Button>
                     ) : null}
                   </ExpandTitle>
-                  <GraphSlot $compact={compact}>
+                  <GraphSlot>
                     <RouterLaneGraph
                       policyId={row.policyId}
                       evaluation={expandedEvaluation}

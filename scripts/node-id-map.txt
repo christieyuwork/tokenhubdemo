@@ -1,0 +1,11 @@
+﻿Explore|Desktop=865:307
+Explore|Mobile=866:307
+Dashboard|Desktop=867:307
+Dashboard|Mobile=869:307
+Cost|Desktop=870:307
+Cost|Mobile=871:307
+Cost by model|Desktop=872:307
+Cost by model|Mobile=874:307
+Cost by trace|Desktop=875:307
+Cost by trace|Mobile=876:307
+Invoice reconciliation|Desktop=880:307

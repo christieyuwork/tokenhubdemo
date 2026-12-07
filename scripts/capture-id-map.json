@@ -1,0 +1,39 @@
+{
+  "promptId": "2512cc19-4522-407b-9221-8a43e280dd33",
+  "sessionId": "2fad0c95-de33-455b-ac98-fb94b8ea4d99",
+  "done": [
+    {"screen":"Explore","viewport":"Desktop","captureId":"a8239e0c-6cc0-4723-9fe6-385552058782","nodeId":"865:307"}
+  ],
+  "queued": {
+    "Explore|Mobile":"8f65e2a2-2885-425e-862a-a20fadb2a55d",
+    "Dashboard|Desktop":"24678e45-8b34-48db-a4c1-448da0f3360d",
+    "Dashboard|Mobile":"ef2ae9a6-3195-4edd-a699-e6103fd0f576",
+    "Cost|Desktop":"e31a789f-ad12-4bb9-90d7-10f39e9c47c6",
+    "Cost|Mobile":"e46487b0-00ff-4f9e-b04f-c7e56c54ac59",
+    "Cost by model|Desktop":"0d121ad9-19d8-41e4-97c6-86e1910aa052",
+    "Cost by model|Mobile":"71f11c41-4ca7-4673-b416-e5ac1cf00c85",
+    "Cost by trace|Desktop":"e80a50ff-9142-4ae6-97f1-49cd99b6f327",
+    "Cost by trace|Mobile":"fe1bb27e-4449-41a4-80bf-57b6832a2efb",
+    "Invoice reconciliation|Desktop":"a907bca1-a98d-4e32-b895-b473f9f0f1da",
+    "Invoice reconciliation|Mobile":"1905dc6d-8d8b-488a-beb0-ca63e2634f91",
+    "Pricing and rates|Desktop":"e81a493a-4df5-4e02-80b0-8f39ea2ed4b2",
+    "Pricing and rates|Mobile":"bfd7ff73-eebb-4359-aa8d-ca60b33f479d",
+    "Optimization|Desktop":"4553c909-3a57-48e7-bde2-6ec8d2abca52",
+    "Optimization|Mobile":"dc9815dd-4244-49b9-8774-b02f625e6cbc",
+    "Intelligent routing|Desktop":"6bf5f50a-258c-4337-a586-1960e5a0ba11",
+    "Intelligent routing|Mobile":"b8456c46-6ec5-43ca-a6fb-dcc153aec2a4",
+    "Prompt lab|Desktop":"6843b5d9-b7cc-49fa-bdde-5204b5f77664",
+    "Prompt lab|Mobile":"f901b0ce-1ce6-4806-a966-de4f7f78e1cf",
+    "Routing decisions|Desktop":"42987441-67d2-405e-932b-47c12c046406",
+    "Routing decisions|Mobile":"bcbdf5bd-3dc9-4f5c-b757-d97cb36ced40",
+    "Model analyzer|Desktop":"773e68af-43a0-4c65-89c4-e1adac8ad16a",
+    "Model analyzer|Mobile":"685ac66c-e9ea-41e0-8b90-16f0bd4e7691",
+    "Caching|Desktop":"6fe8a44c-4b46-4fff-bb0e-20958a40c741",
+    "Caching|Mobile":"b5a5fa4e-940c-4614-8185-05816273b38e",
+    "Energy|Desktop":"053cae24-1e1b-4fcd-957a-1613c5b0cdba",
+    "Energy|Mobile":"05b6f5fa-83b4-48ed-b7fd-b7397a5a0ef7",
+    "Operations|Desktop":"313513bc-6f5e-425f-be89-60f462d6a2f9",
+    "Operations|Mobile":"fcbb9e73-a71e-4dd1-8839-622a970b2085",
+    "Model registry|Desktop":"de6d675b-e8a2-45f4-a427-373d68419277"
+  }
+}

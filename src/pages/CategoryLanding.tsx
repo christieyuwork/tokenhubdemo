@@ -10,6 +10,7 @@ import {
   GitBranch,
   KeyRound,
   Layers,
+  Users,
   Link2,
   MemoryStick,
   Plug,
@@ -120,6 +121,13 @@ const CATEGORIES: Record<CategoryId, CategoryDef> = {
         title: 'Cost by model',
         body: 'Compare spend, share, and unit cost across every model in your fleet.',
         icon: <CircleDollarSign aria-hidden />,
+        cta: 'Open',
+      },
+      {
+        id: 'cost-by-business-group',
+        title: 'Cost by business group',
+        body: 'See tokens and cost for each team, business unit, or cost center.',
+        icon: <Users aria-hidden />,
         cta: 'Open',
       },
       {

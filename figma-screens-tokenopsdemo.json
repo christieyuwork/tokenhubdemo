@@ -1,0 +1,42 @@
+{
+  "baseUrl": "https://tokenopsdemo.vercel.app/",
+  "figmaFile": {
+    "url": "https://www.figma.com/design/T39nCDy4mdy9UyB9pf83jY/TokenHub-TechWorld-Demo",
+    "fileKey": "T39nCDy4mdy9UyB9pf83jY",
+    "pageName": "TokenOps Center — Captured screens"
+  },
+  "viewports": {
+    "Desktop": 1440,
+    "Mobile": 390
+  },
+  "screens": [
+    {"name": "Explore", "nav": "home", "include": true},
+    {"name": "Dashboard", "nav": "dashboard", "include": true},
+    {"name": "Cost", "nav": "cost", "include": true},
+    {"name": "Cost by model", "nav": "cost-by-model", "include": true, "parent": "Cost"},
+    {"name": "Cost by trace", "nav": "cost-by-trace", "include": true, "parent": "Cost"},
+    {"name": "Invoice reconciliation", "nav": "invoice-reconciliation", "include": true, "parent": "Cost"},
+    {"name": "Pricing and rates", "nav": "pricing-and-rates", "include": true, "parent": "Cost"},
+    {"name": "Optimization", "nav": "optimization", "include": true},
+    {"name": "Intelligent routing", "nav": "intelligent-routing", "include": true, "parent": "Optimization"},
+    {"name": "Prompt lab", "nav": "prompt-lab", "include": true, "parent": "Optimization"},
+    {"name": "Routing decisions", "nav": "routing-decisions", "include": true, "parent": "Optimization"},
+    {"name": "Model analyzer", "nav": "model-analyzer", "include": true, "parent": "Optimization"},
+    {"name": "Caching", "nav": "caching", "include": true, "parent": "Optimization"},
+    {"name": "Energy", "nav": "energy", "include": true, "parent": "Optimization"},
+    {"name": "Operations", "nav": "operations", "include": true},
+    {"name": "Model registry", "nav": "model-registry", "include": true, "parent": "Operations"},
+    {"name": "Model deployments", "nav": "model-deployments", "include": true, "parent": "Operations"},
+    {"name": "GPU fleet", "nav": "gpu-fleet", "include": true, "parent": "Operations"},
+    {"name": "GPU registry", "nav": "gpu-registry", "include": true, "parent": "Operations"},
+    {"name": "Alerts", "nav": "alert-list", "include": true},
+    {"name": "Alert rules", "nav": "alert-rules", "include": true, "parent": "Alerts"},
+    {"name": "Administration", "nav": "administration", "include": true},
+    {"name": "Connections", "nav": "connections", "include": true, "parent": "Administration"},
+    {"name": "Access keys", "nav": "access-keys", "include": true, "parent": "Administration"},
+    {"name": "Quotas", "nav": "quotas", "include": true, "parent": "Administration"},
+    {"name": "Explore a scenario", "nav": "state:scenario", "include": true},
+    {"name": "Test a Prompt", "nav": "state:prompt", "include": true},
+    {"name": "Notifications panel", "nav": "state:notifications", "include": true}
+  ]
+}

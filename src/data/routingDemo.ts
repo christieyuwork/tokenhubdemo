@@ -1212,6 +1212,130 @@ export function promptForDecision(row: RoutingDecisionRecord): string {
   return samplePromptForPolicy(row.policyId);
 }
 
+/**
+ * Build a route-map evaluation that matches a historical decision row.
+ * Live `evaluatePrompt` always re-picks the policy default (e.g. Llama 70B),
+ * which disagrees with fallback / staging / cheap-path rows in the archive.
+ */
+export function evaluationForDecision(
+  row: RoutingDecisionRecord,
+): PromptEvaluation {
+  const sensitive =
+    row.policyId === 'protected-data' ||
+    /pii|protected|residency|security pattern/i.test(row.routingReason);
+  const testRequestId = resolveTestRequestId(row.policyId, sensitive);
+  const request = TEST_REQUESTS[testRequestId];
+  const prompt = promptForDecision(row);
+  const judgement = DEFAULT_TRY_JUDGEMENT;
+
+  if (row.status === 'Blocked') {
+    const blockAt: 'security' | 'governance' = /residency|governance/i.test(
+      row.routingReason,
+    )
+      ? 'governance'
+      : 'security';
+    return rejectedEvaluation(
+      prompt,
+      row.policyId,
+      testRequestId,
+      sensitive,
+      request.candidates,
+      judgement,
+      blockAt,
+      row.routingReason,
+      [
+        `${blockAt}: ${row.routingReason}`,
+        'router: not selected; request did not complete a route',
+      ],
+    );
+  }
+
+  const selected =
+    request.candidates.find(
+      (candidate) =>
+        candidate.model === row.selectedModel &&
+        candidate.hosting === row.hosting,
+    ) ??
+    request.candidates.find(
+      (candidate) => candidate.model === row.selectedModel,
+    );
+
+  if (!selected) {
+    return evaluatePrompt(prompt, row.policyId);
+  }
+
+  const adjusted = request.candidates.map((candidate) => {
+    if (candidate.id === selected.id) {
+      return {
+        ...candidate,
+        securityEligible: true,
+        status: 'Selected' as const,
+        exclusionReason: undefined,
+        hosting: row.hosting,
+        costPerRequest: row.estimatedCost || candidate.costPerRequest,
+        latencyMs: row.latencyMs || candidate.latencyMs,
+      };
+    }
+    if (candidate.status === 'Selected') {
+      return {
+        ...candidate,
+        status: 'Eligible' as const,
+        exclusionReason: row.routingReason || 'Not selected for this decision',
+      };
+    }
+    return candidate;
+  });
+
+  // qualityFloor 0 so recorded winners (including Qwen) can show as Routed
+  // even when they sit below the live policy floor.
+  const lanes = adjusted.map((candidate) =>
+    laneForCandidate(candidate, selected.id, sensitive, 0),
+  );
+
+  const fallback = row.status === 'Fallback';
+  const storyLanes = fallback
+    ? lanes.map((lane) => {
+        if (lane.isRouted) {
+          return {
+            ...lane,
+            latencyMs: row.latencyMs,
+            hosting: row.hosting,
+            reasons: [
+              'governance: allowed by governance',
+              'cost/quality: Served the request after the primary model hit its capacity soft limit',
+            ],
+          };
+        }
+        if (/llama 3\.3 70b/i.test(lane.model)) {
+          return {
+            ...lane,
+            isRouted: false,
+            nodes: { ...lane.nodes, costQuality: 'NotSelected' as const },
+            reasons: [
+              'governance: allowed by governance',
+              'cost/quality: Reached its capacity soft limit',
+            ],
+          };
+        }
+        return lane;
+      })
+    : lanes;
+
+  return {
+    prompt,
+    policyId: row.policyId,
+    testRequestId,
+    sensitive,
+    selectedId: selected.id,
+    selectedModel: row.selectedModel,
+    lanes: storyLanes,
+    statusMessage: fallback
+      ? 'Llama 3.3 70B Instruct reached its capacity soft limit, so Claude Sonnet 4.6 served the request.'
+      : `${row.routingReason} — routed to ${row.selectedModel}.`,
+    judgement,
+  };
+}
+
 export function samplePromptForPolicy(policyId: PolicyId): string {
   const policy = ROUTING_POLICIES.find((p) => p.id === policyId);
   const requestId = policy?.defaultTestRequestId ?? 'routine';

@@ -1,0 +1,317 @@
+[
+    {
+        "captureId":  "1905dc6d-8d8b-488a-beb0-ca63e2634f91",
+        "viewport":  "Mobile",
+        "width":  390,
+        "screen":  "Invoice reconciliation",
+        "nav":  "invoice-reconciliation"
+    },
+    {
+        "captureId":  "e81a493a-4df5-4e02-80b0-8f39ea2ed4b2",
+        "viewport":  "Desktop",
+        "width":  1440,
+        "screen":  "Pricing and rates",
+        "nav":  "pricing-and-rates"
+    },
+    {
+        "captureId":  "bfd7ff73-eebb-4359-aa8d-ca60b33f479d",
+        "viewport":  "Mobile",
+        "width":  390,
+        "screen":  "Pricing and rates",
+        "nav":  "pricing-and-rates"
+    },
+    {
+        "captureId":  "4553c909-3a57-48e7-bde2-6ec8d2abca52",
+        "viewport":  "Desktop",
+        "width":  1440,
+        "screen":  "Optimization",
+        "nav":  "optimization"
+    },
+    {
+        "captureId":  "dc9815dd-4244-49b9-8774-b02f625e6cbc",
+        "viewport":  "Mobile",
+        "width":  390,
+        "screen":  "Optimization",
+        "nav":  "optimization"
+    },
+    {
+        "captureId":  "6bf5f50a-258c-4337-a586-1960e5a0ba11",
+        "viewport":  "Desktop",
+        "width":  1440,
+        "screen":  "Intelligent routing",
+        "nav":  "intelligent-routing"
+    },
+    {
+        "captureId":  "b8456c46-6ec5-43ca-a6fb-dcc153aec2a4",
+        "viewport":  "Mobile",
+        "width":  390,
+        "screen":  "Intelligent routing",
+        "nav":  "intelligent-routing"
+    },
+    {
+        "captureId":  "6843b5d9-b7cc-49fa-bdde-5204b5f77664",
+        "viewport":  "Desktop",
+        "width":  1440,
+        "screen":  "Prompt lab",
+        "nav":  "prompt-lab"
+    },
+    {
+        "captureId":  "f901b0ce-1ce6-4806-a966-de4f7f78e1cf",
+        "viewport":  "Mobile",
+        "width":  390,
+        "screen":  "Prompt lab",
+        "nav":  "prompt-lab"
+    },
+    {
+        "captureId":  "42987441-67d2-405e-932b-47c12c046406",
+        "viewport":  "Desktop",
+        "width":  1440,
+        "screen":  "Routing decisions",
+        "nav":  "routing-decisions"
+    },
+    {
+        "captureId":  "bcbdf5bd-3dc9-4f5c-b757-d97cb36ced40",
+        "viewport":  "Mobile",
+        "width":  390,
+        "screen":  "Routing decisions",
+        "nav":  "routing-decisions"
+    },
+    {
+        "captureId":  "773e68af-43a0-4c65-89c4-e1adac8ad16a",
+        "viewport":  "Desktop",
+        "width":  1440,
+        "screen":  "Model analyzer",
+        "nav":  "model-analyzer"
+    },
+    {
+        "captureId":  "685ac66c-e9ea-41e0-8b90-16f0bd4e7691",
+        "viewport":  "Mobile",
+        "width":  390,
+        "screen":  "Model analyzer",
+        "nav":  "model-analyzer"
+    },
+    {
+        "captureId":  "6fe8a44c-4b46-4fff-bb0e-20958a40c741",
+        "viewport":  "Desktop",
+        "width":  1440,
+        "screen":  "Caching",
+        "nav":  "caching"
+    },
+    {
+        "captureId":  "b5a5fa4e-940c-4614-8185-05816273b38e",
+        "viewport":  "Mobile",
+        "width":  390,
+        "screen":  "Caching",
+        "nav":  "caching"
+    },
+    {
+        "captureId":  "053cae24-1e1b-4fcd-957a-1613c5b0cdba",
+        "viewport":  "Desktop",
+        "width":  1440,
+        "screen":  "Energy",
+        "nav":  "energy"
+    },
+    {
+        "captureId":  "05b6f5fa-83b4-48ed-b7fd-b7397a5a0ef7",
+        "viewport":  "Mobile",
+        "width":  390,
+        "screen":  "Energy",
+        "nav":  "energy"
+    },
+    {
+        "captureId":  "313513bc-6f5e-425f-be89-60f462d6a2f9",
+        "viewport":  "Desktop",
+        "width":  1440,
+        "screen":  "Operations",
+        "nav":  "operations"
+    },
+    {
+        "captureId":  "fcbb9e73-a71e-4dd1-8839-622a970b2085",
+        "viewport":  "Mobile",
+        "width":  390,
+        "screen":  "Operations",
+        "nav":  "operations"
+    },
+    {
+        "captureId":  "de6d675b-e8a2-45f4-a427-373d68419277",
+        "viewport":  "Desktop",
+        "width":  1440,
+        "screen":  "Model registry",
+        "nav":  "model-registry"
+    },
+    {
+        "captureId":  "4484b6b9-e0bc-4695-b989-955f9f6f4816",
+        "viewport":  "Mobile",
+        "width":  390,
+        "screen":  "Model registry",
+        "nav":  "model-registry"
+    },
+    {
+        "captureId":  "293eaf8c-d1d9-427e-ad21-41a3ff8b65d4",
+        "viewport":  "Desktop",
+        "width":  1440,
+        "screen":  "Model deployments",
+        "nav":  "model-deployments"
+    },
+    {
+        "captureId":  "1daaeda0-7fe3-4bee-b8d2-b4058b0e09db",
+        "viewport":  "Mobile",
+        "width":  390,
+        "screen":  "Model deployments",
+        "nav":  "model-deployments"
+    },
+    {
+        "captureId":  "8a4ae453-8284-48bc-97a2-7ad1f89d9d8b",
+        "viewport":  "Desktop",
+        "width":  1440,
+        "screen":  "GPU fleet",
+        "nav":  "gpu-fleet"
+    },
+    {
+        "captureId":  "745b95f5-9d5c-4bd4-8fcd-5053fd700fbf",
+        "viewport":  "Mobile",
+        "width":  390,
+        "screen":  "GPU fleet",
+        "nav":  "gpu-fleet"
+    },
+    {
+        "captureId":  "05fbc77c-359f-44e7-bb61-6c6d22afbe65",
+        "viewport":  "Desktop",
+        "width":  1440,
+        "screen":  "GPU registry",
+        "nav":  "gpu-registry"
+    },
+    {
+        "captureId":  "8e5ee3e4-19f5-4761-9089-a7598c417060",
+        "viewport":  "Mobile",
+        "width":  390,
+        "screen":  "GPU registry",
+        "nav":  "gpu-registry"
+    },
+    {
+        "captureId":  "c30b268b-0967-40bc-8204-a93290281d96",
+        "viewport":  "Desktop",
+        "width":  1440,
+        "screen":  "Alerts",
+        "nav":  "alert-list"
+    },
+    {
+        "captureId":  "72bcd8bb-4461-4ec6-91a7-6a0ceddcad18",
+        "viewport":  "Mobile",
+        "width":  390,
+        "screen":  "Alerts",
+        "nav":  "alert-list"
+    },
+    {
+        "captureId":  "4e9d6a57-5bfa-4a3b-8c1c-8573688e22c8",
+        "viewport":  "Desktop",
+        "width":  1440,
+        "screen":  "Alert rules",
+        "nav":  "alert-rules"
+    },
+    {
+        "captureId":  "f5e6a8d8-0195-45c9-8900-1ffc0ddeb4e8",
+        "viewport":  "Mobile",
+        "width":  390,
+        "screen":  "Alert rules",
+        "nav":  "alert-rules"
+    },
+    {
+        "captureId":  "c6eea712-8e57-4eb3-9210-17bbb06b262d",
+        "viewport":  "Desktop",
+        "width":  1440,
+        "screen":  "Administration",
+        "nav":  "administration"
+    },
+    {
+        "captureId":  "419df9fa-ceff-4a05-9f45-1afcc1272b5d",
+        "viewport":  "Mobile",
+        "width":  390,
+        "screen":  "Administration",
+        "nav":  "administration"
+    },
+    {
+        "captureId":  "c59ca438-a90c-444a-96cf-fc12efc5e580",
+        "viewport":  "Desktop",
+        "width":  1440,
+        "screen":  "Connections",
+        "nav":  "connections"
+    },
+    {
+        "captureId":  "1a5a47f7-0784-4e16-9a7a-36243d02c98e",
+        "viewport":  "Mobile",
+        "width":  390,
+        "screen":  "Connections",
+        "nav":  "connections"
+    },
+    {
+        "captureId":  "e8523295-35c1-46f9-810e-58f437971c68",
+        "viewport":  "Desktop",
+        "width":  1440,
+        "screen":  "Access keys",
+        "nav":  "access-keys"
+    },
+    {
+        "captureId":  "21ed2e14-a860-4072-9717-1addc0da7098",
+        "viewport":  "Mobile",
+        "width":  390,
+        "screen":  "Access keys",
+        "nav":  "access-keys"
+    },
+    {
+        "captureId":  "adf2bf24-afc8-4310-acab-fcd411bdc2fa",
+        "viewport":  "Desktop",
+        "width":  1440,
+        "screen":  "Quotas",
+        "nav":  "quotas"
+    },
+    {
+        "captureId":  "98047018-00bd-4614-ba2f-51ea57d25145",
+        "viewport":  "Mobile",
+        "width":  390,
+        "screen":  "Quotas",
+        "nav":  "quotas"
+    },
+    {
+        "captureId":  "b37774b6-1f5e-4f1c-a315-0d2a786cda6c",
+        "viewport":  "Desktop",
+        "width":  1440,
+        "screen":  "Explore a scenario",
+        "nav":  "state:scenario"
+    },
+    {
+        "captureId":  "e68d5ae3-8846-4159-8913-60f2f907845b",
+        "viewport":  "Mobile",
+        "width":  390,
+        "screen":  "Explore a scenario",
+        "nav":  "state:scenario"
+    },
+    {
+        "captureId":  "cb92d817-d17b-42f4-9cd4-14f2a292d825",
+        "viewport":  "Desktop",
+        "width":  1440,
+        "screen":  "Test a Prompt",
+        "nav":  "state:prompt"
+    },
+    {
+        "captureId":  "b782ed40-86ec-4f34-b141-a485b64d3fdf",
+        "viewport":  "Mobile",
+        "width":  390,
+        "screen":  "Test a Prompt",
+        "nav":  "state:prompt"
+    },
+    {
+        "captureId":  "205b072b-66d1-4dd7-9765-809538541a4e",
+        "viewport":  "Desktop",
+        "width":  1440,
+        "screen":  "Notifications panel",
+        "nav":  "state:notifications"
+    },
+    {
+        "captureId":  "858f39b1-3596-4575-99e0-712ac2591e1e",
+        "viewport":  "Mobile",
+        "width":  390,
+        "screen":  "Notifications panel",
+        "nav":  "state:notifications"
+    }
+]

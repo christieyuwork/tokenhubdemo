@@ -73,6 +73,51 @@ const Global = createGlobalStyle`
     height: 100%;
     margin: 0;
   }
+
+  /*
+    cake& ModalTitle keeps the heading and subtitle on one line and ellipsizes
+    the rest. Dialogs portal to document.body, so this has to be global.
+    Titles, subtitles, and values inside every dialog wrap in full.
+  */
+  [role='dialog'] :is(h2, p) {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+    overflow-wrap: break-word;
+  }
+
+  [role='dialog'] [role='combobox'] {
+    height: auto;
+    min-height: var(--space-700);
+    align-items: center;
+    overflow: visible;
+    white-space: normal;
+  }
+
+  [role='dialog'] [role='combobox'] > span {
+    height: auto;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+    overflow-wrap: break-word;
+  }
+
+  /* Row action menus: show the full label instead of an ellipsis. */
+  [role='menu'] [role='menuitem'] {
+    height: auto;
+    white-space: normal;
+    overflow: visible;
+  }
+
+  [role='menu'] [role='menuitem'] > span {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: auto;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+    overflow-wrap: break-word;
+  }
 `;
 
 const Stage = styled.div`

@@ -28,13 +28,17 @@ import {
 } from '../data/tokenClasses';
 import {
   CellBadge,
+  choiceSetting,
   CompactDataCell,
+  dateRangeSetting,
+  filterSettings,
   MetricCard,
   MetricGrid,
   ReportHeader,
   ReportPanel,
   ReportTable,
   SortableHeaderCell,
+  TotalDataRow,
   ValueBadge,
   WideDataCell,
   reportCol,
@@ -402,6 +406,19 @@ export function CostByModel() {
         title="Cost by model"
         description="Tokens and cost for each model."
         filtersPlacement="below"
+        appliedFilters={filterSettings(
+          dateRangeSetting(range, () => setRange({ start: '', end: '' })),
+          choiceSetting('grain', 'Grain', grain, () => setGrain(ALL), GRAIN_OPTIONS),
+          choiceSetting('provider', 'Provider', provider, () => setProvider(ALL), PROVIDER_OPTIONS),
+          choiceSetting('model', 'Model', model, () => setModel(ALL), MODEL_OPTIONS),
+          choiceSetting(
+            'token-type',
+            'Token type',
+            tokenType,
+            () => setTokenType('all'),
+            TOKEN_TYPE_OPTIONS,
+          ),
+        )}
         filters={
           <>
             <DateInput
@@ -567,7 +584,7 @@ export function CostByModel() {
               )}
             </DataRow>
           ))}
-          <DataRow selectable={false}>
+          <TotalDataRow>
             <CompactDataCell>
               <TotalLabel>Total</TotalLabel>
             </CompactDataCell>
@@ -609,7 +626,7 @@ export function CostByModel() {
                 </CompactDataCell>
               </>
             )}
-          </DataRow>
+          </TotalDataRow>
         </ReportTable>
       </ReportPanel>
     </>

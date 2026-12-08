@@ -2,19 +2,21 @@ import { useMemo, useState } from 'react';
 import {
   DataRow,
   DateInput,
-  HeaderCell,
   HeaderRow,
   IconButton,
   type BadgeColor,
   type DateRangeValue,
 } from '@cake-admin/cakeand';
-import { ArrowDown, ArrowUp, ChevronDown } from 'lucide-react';
+import { ArrowDown, ArrowUp } from 'lucide-react';
 import styled from 'styled-components';
 import { StackedBarChart, type StackedBarSeries } from '../charts/StackedBarChart';
 import {
   BadgeGroup,
   CellBadge,
   CompactDataCell,
+  choiceSetting,
+  dateRangeSetting,
+  filterSettings,
   MetricCard,
   MetricGrid,
   ReportHeader,
@@ -248,6 +250,10 @@ export function InvoiceReconciliation() {
       <ReportHeader
         title="Invoice reconciliation"
         description="Our calculated cost against each provider's invoice."
+        appliedFilters={filterSettings(
+          dateRangeSetting(range, () => setRange({ start: '', end: '' })),
+          choiceSetting('provider', 'Provider', provider, () => setProvider(ALL), PROVIDER_OPTIONS),
+        )}
         filters={
           <>
             <DateInput
@@ -317,7 +323,7 @@ export function InvoiceReconciliation() {
       </ReportPanel>
       <ReportPanel
         title="By provider"
-        note='Detail panel on click: each charge, the rate version used, and any adjustment. Tolerance for “Matched” is still to be agreed.'
+        note="Tolerance for “Matched” is still to be agreed."
       >
         <ReportTable
           aria-label="Invoice reconciliation by provider"
@@ -327,7 +333,6 @@ export function InvoiceReconciliation() {
             reportCol.metric,
             reportCol.metric,
             reportCol.compact,
-            reportCol.icon,
           ].join(' ')}
           header={
             <HeaderRow>
@@ -360,7 +365,6 @@ export function InvoiceReconciliation() {
                   </SortableHeaderCell>
                 );
               })}
-              <HeaderCell aria-label="Expand" />
             </HeaderRow>
           }
         >
@@ -398,14 +402,6 @@ export function InvoiceReconciliation() {
                   <CellBadge color={row.statusColor} tone="subtle" dot={false}>
                     {row.status}
                   </CellBadge>
-                </CompactDataCell>
-                <CompactDataCell>
-                  <IconButton
-                    size="xs"
-                    variant="tonal"
-                    label={`Expand ${row.provider} detail`}
-                    icon={<ChevronDown />}
-                  />
                 </CompactDataCell>
               </DataRow>
             );

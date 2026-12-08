@@ -30,13 +30,14 @@ import {
   DrawerSectionTitle,
   DrawerValue,
 } from '../components/config/ConfigDetailDrawer';
-import { RowActionsMenu } from '../components/config/RowActionsMenu';
 import { configStatusBadgeColor } from '../components/config/statusBadges';
 import { SortHeader, type SortDir } from '../components/config/SortHeader';
 import { ConfigSearch, FormRow, FormStack, HelperMuted } from '../components/config/ConfigPageChrome';
 import {
   CellBadge,
+  choiceSetting,
   CompactDataCell,
+  filterSettings,
   MetricCard,
   MetricGrid,
   ReportFilterDropdown,
@@ -168,6 +169,21 @@ export function GpuRegistry() {
             Register GPU
           </HeaderActionButton>
         }
+        appliedFilters={filterSettings(
+          choiceSetting('server', 'Server', server, () => setServer(ALL), [
+            { value: ALL, label: 'All' },
+            ...SERVERS.map((item) => ({ value: item.id, label: item.name })),
+          ]),
+          choiceSetting('assignment', 'Assignment', assignment, () => setAssignment(ALL), [
+            { value: ALL, label: 'All' },
+            { value: 'assigned', label: 'Assigned' },
+            { value: 'unassigned', label: 'Unassigned' },
+            { value: 'dep-travel', label: 'Travel assistant' },
+            { value: 'dep-crew', label: 'Crew scheduling' },
+          ]),
+          choiceSetting('health', 'Health', health, () => setHealth(ALL)),
+          choiceSetting('gpu-type', 'GPU type', gpuType, () => setGpuType(ALL)),
+        )}
         filters={
           <>
             <ReportFilterDropdown
@@ -247,7 +263,6 @@ export function GpuRegistry() {
             reportCol.metric,
             reportCol.metric,
             reportCol.compact,
-            reportCol.icon,
           ].join(' ')}
           header={
             <HeaderRow>
@@ -261,7 +276,6 @@ export function GpuRegistry() {
               <HeaderCell>Temperature</HeaderCell>
               <HeaderCell>Power</HeaderCell>
               <SortHeader label="Health" columnKey="health" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
-              <HeaderCell>Actions</HeaderCell>
             </HeaderRow>
           }
         >
@@ -301,14 +315,6 @@ export function GpuRegistry() {
                   <CellBadge color={configStatusBadgeColor(row.health)} tone="subtle" dot={false}>
                     {row.health}
                   </CellBadge>
-                </CompactDataCell>
-                <CompactDataCell>
-                  <RowActionsMenu
-                    label={`Actions for ${row.label}`}
-                    actions={[
-                      { id: 'view', label: 'View details', onSelect: () => setSelectedId(row.id) },
-                    ]}
-                  />
                 </CompactDataCell>
               </DataRow>
             );

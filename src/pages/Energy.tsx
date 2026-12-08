@@ -10,6 +10,9 @@ import { ArrowDown, ArrowUp } from 'lucide-react';
 import { StackedBarChart, type StackedBarSeries } from '../charts/StackedBarChart';
 import {
   CompactDataCell,
+  choiceSetting,
+  dateRangeSetting,
+  filterSettings,
   MetricCard,
   MetricGrid,
   ReportHeader,
@@ -195,6 +198,10 @@ export function Energy() {
       <ReportHeader
         title="Energy"
         description="Power drawn by each GPU."
+        appliedFilters={filterSettings(
+          dateRangeSetting(range, () => setRange({ start: '', end: '' })),
+          choiceSetting('server', 'Server', server, () => setServer(ALL), SERVER_OPTIONS),
+        )}
         filters={
           <>
             <DateInput

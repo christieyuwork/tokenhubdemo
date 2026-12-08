@@ -13,6 +13,9 @@ import {
   BadgeGroup,
   CellBadge,
   CompactDataCell,
+  choiceSetting,
+  dateRangeSetting,
+  filterSettings,
   MetricCard,
   MetricGrid,
   ReportHeader,
@@ -234,6 +237,10 @@ export function Alerts() {
       <ReportHeader
         title="Alerts"
         description="Every threshold alert that fired."
+        appliedFilters={filterSettings(
+          dateRangeSetting(range, () => setRange({ start: '', end: '' })),
+          choiceSetting('rule', 'Rule', rule, () => setRule(ALL), RULE_OPTIONS),
+        )}
         filters={
           <>
             <DateInput

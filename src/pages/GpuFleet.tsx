@@ -18,6 +18,9 @@ import {
   CellBadge,
   CellSecondary,
   CompactDataCell,
+  choiceSetting,
+  dateRangeSetting,
+  filterSettings,
   MetricCard,
   MetricGrid,
   ReportHeader,
@@ -246,6 +249,10 @@ export function GpuFleet() {
       <ReportHeader
         title="GPU fleet"
         description="Each GPU's busy and idle time, and which model deployment runs on it."
+        appliedFilters={filterSettings(
+          dateRangeSetting(range, () => setRange({ start: '', end: '' })),
+          choiceSetting('server', 'Server', server, () => setServer(ALL), SERVER_OPTIONS),
+        )}
         filters={
           <>
             <DateInput

@@ -735,13 +735,12 @@ const GoalItem = styled.li<{ $ok?: boolean }>`
 `;
 
 const GoalName = styled.span`
-  overflow: hidden;
+  min-width: 0;
   color: var(--color-text-icon-primary);
   font-size: var(--type-size-helper);
   font-weight: var(--font-weight-bold);
   line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
 
   @container report-content (max-width: 720px) {
     grid-area: name;

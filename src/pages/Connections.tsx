@@ -30,7 +30,6 @@ import {
   DrawerSectionTitle,
   DrawerValue,
 } from '../components/config/ConfigDetailDrawer';
-import { RowActionsMenu } from '../components/config/RowActionsMenu';
 import { configStatusBadgeColor } from '../components/config/statusBadges';
 import { SortHeader, type SortDir } from '../components/config/SortHeader';
 import {
@@ -43,7 +42,9 @@ import {
 } from '../components/config/ConfigPageChrome';
 import {
   CellBadge,
+  choiceSetting,
   CompactDataCell,
+  filterSettings,
   MetricCard,
   MetricGrid,
   ReportFilterDropdown,
@@ -222,43 +223,6 @@ export function Connections() {
     );
   }
 
-  function testRow(row: Connection) {
-    if (row.integration === 'OpenAI API (direct)') {
-      setRows((prev) =>
-        prev.map((r) =>
-          r.id === row.id
-            ? {
-                ...r,
-                health: 'Needs attention',
-                syncHistory: [
-                  {
-                    at: 'Just now',
-                    result:
-                      'Test failed — check the credential and network allow-list, then replace the credential and retry.',
-                  },
-                  ...r.syncHistory,
-                ],
-              }
-            : r,
-        ),
-      );
-    } else {
-      setRows((prev) =>
-        prev.map((r) =>
-          r.id === row.id
-            ? {
-                ...r,
-                health: 'Healthy',
-                lastSuccessfulRead: 'Just now',
-                lastChecked: 'Just now',
-                syncHistory: [{ at: 'Just now', result: 'Test succeeded' }, ...r.syncHistory],
-              }
-            : r,
-        ),
-      );
-    }
-  }
-
   return (
     <>
       <ReportHeader
@@ -275,6 +239,10 @@ export function Connections() {
             Add connection
           </HeaderActionButton>
         }
+        appliedFilters={filterSettings(
+          choiceSetting('status', 'Status', status, () => setStatus(ALL), STATUS_OPTIONS),
+          choiceSetting('health', 'Health', health, () => setHealth(ALL), HEALTH_OPTIONS),
+        )}
         filters={
           <>
             <ReportFilterDropdown
@@ -319,7 +287,6 @@ export function Connections() {
             reportCol.compact,
             reportCol.wide,
             reportCol.wide,
-            reportCol.icon,
           ].join(' ')}
           header={
             <HeaderRow>
@@ -330,7 +297,6 @@ export function Connections() {
               <SortHeader label="Health" columnKey="health" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
               <SortHeader label="Models discovered" columnKey="models" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} wide />
               <SortHeader label="Last successful data read" columnKey="lastRead" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} wide />
-              <HeaderCell>Actions</HeaderCell>
             </HeaderRow>
           }
         >
@@ -360,20 +326,6 @@ export function Connections() {
                 <ValueBadge>{discoveredLabel(row)}</ValueBadge>
               </WideDataCell>
               <WideDataCell>{row.lastSuccessfulRead ?? 'Never successfully read'}</WideDataCell>
-              <CompactDataCell>
-                <RowActionsMenu
-                  label={`Actions for ${row.name}`}
-                  actions={[
-                    { id: 'view', label: 'View details', onSelect: () => setSelectedId(row.id) },
-                    {
-                      id: 'toggle',
-                      label: row.status === 'Enabled' ? 'Disable' : 'Enable',
-                      onSelect: () => setEnabled(row.id, row.status !== 'Enabled'),
-                    },
-                    { id: 'test', label: 'Test connection', onSelect: () => testRow(row) },
-                  ]}
-                />
-              </CompactDataCell>
             </DataRow>
           ))}
         </ReportTable>

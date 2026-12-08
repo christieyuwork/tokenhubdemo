@@ -33,7 +33,6 @@ import {
   DrawerSectionTitle,
   DrawerValue,
 } from '../components/config/ConfigDetailDrawer';
-import { RowActionsMenu } from '../components/config/RowActionsMenu';
 import { configStatusBadgeColor } from '../components/config/statusBadges';
 import { SortHeader, type SortDir } from '../components/config/SortHeader';
 import { modelBadgeColor } from '../data/modelColors';
@@ -47,6 +46,8 @@ import {
 import {
   CellBadge,
   CellBadgeCluster,
+  choiceSetting,
+  filterSettings,
   CompactDataCell,
   MetricCard,
   MetricGrid,
@@ -213,6 +214,14 @@ export function AccessKeys() {
             Create access key
           </HeaderActionButton>
         }
+        appliedFilters={filterSettings(
+          choiceSetting('workspace', 'Workspace', workspace, () => setWorkspace(ALL), [
+            { value: ALL, label: 'All' },
+            ...WORKSPACES.map((item) => ({ value: item.id, label: item.name })),
+          ]),
+          choiceSetting('status', 'Status', status, () => setStatus(ALL)),
+          choiceSetting('environment', 'Environment', environment, () => setEnvironment(ALL)),
+        )}
         filters={
           <>
             <ReportFilterDropdown
@@ -286,7 +295,6 @@ export function AccessKeys() {
             reportCol.compact,
             reportCol.compact,
             reportCol.compact,
-            reportCol.icon,
           ].join(' ')}
           header={
             <HeaderRow>
@@ -299,7 +307,6 @@ export function AccessKeys() {
               <HeaderCell>Last used</HeaderCell>
               <SortHeader label="Expires" columnKey="expires" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
               <SortHeader label="Status" columnKey="status" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
-              <HeaderCell>Actions</HeaderCell>
             </HeaderRow>
           }
         >
@@ -339,20 +346,6 @@ export function AccessKeys() {
                 <CellBadge color={configStatusBadgeColor(row.status)} tone="subtle" dot={false}>
                   {row.status}
                 </CellBadge>
-              </CompactDataCell>
-              <CompactDataCell>
-                <RowActionsMenu
-                  label={`Actions for ${row.name}`}
-                  actions={[
-                    { id: 'view', label: 'View details', onSelect: () => setSelectedId(row.id) },
-                    {
-                      id: 'revoke',
-                      label: 'Revoke key',
-                      disabled: row.status === 'Revoked',
-                      onSelect: () => setRevokeId(row.id),
-                    },
-                  ]}
-                />
               </CompactDataCell>
             </DataRow>
           ))}

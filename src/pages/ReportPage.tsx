@@ -1,15 +1,29 @@
-import { useMemo, type ComponentProps, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from 'react';
 import {
   Badge,
   Button,
   Card,
+  Chip,
   ContentSwitcher,
   DataCell,
+  DataRow,
   Dropdown,
   HeaderCell,
+  IconButton,
   Scrollbar,
   Table,
 } from '@cake-admin/cakeand';
+import { ChevronDown, Maximize2, Minimize2 } from 'lucide-react';
 import styled, { createGlobalStyle, css } from 'styled-components';
 
 export interface ReportSectionOption {
@@ -116,32 +130,25 @@ const HeaderCard = styled(Card)`
   }
 `;
 
-/** Figma header card: 24 pad + label/control stack (67) = 115. */
-const HEADER_BANNER_HEIGHT = `calc(
-  (var(--space-500) * 2) + (var(--type-size-body) * 1.35) + var(--space-100) +
-    var(--space-700)
-)`;
-
 const HeaderInner = styled.div`
   box-sizing: border-box;
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-400);
   width: 100%;
-  /* Filters stay on the bottom edge when the subtitle wraps to a second line. */
-  align-items: flex-end;
-  /*
-    flex-start + Filters margin-left:auto pins the cluster to the padded right
-    edge. space-between left a trailing gap after Filters (worse after the
-    260px max-width made the cluster narrower).
-  */
-  justify-content: flex-start;
-  gap: var(--space-500);
-  padding: var(--space-500);
   min-width: 0;
-  /*
-    Default banner matches Figma (~115). Grows when the subtitle wraps so the
-    second line is not clipped; MetricGrid only shifts on pages that wrap.
-  */
-  min-height: ${HEADER_BANNER_HEIGHT};
+  padding: var(--space-500);
+`;
+
+/** Title and description on the left, primary action on the right. */
+const TitleRow = styled.div`
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-400);
+  width: 100%;
+  min-width: 0;
 
   @container report-header (max-width: 720px) {
     flex-direction: column;
@@ -149,21 +156,39 @@ const HeaderInner = styled.div`
   }
 `;
 
-const Titles = styled.div`
+/**
+ * Primary page action on the gradient. Light surface so the label stays
+ * readable; sits on the title row instead of an empty band under the banner.
+ */
+const BannerActions = styled.div`
   display: flex;
-  /*
-    Title block takes remaining space and must not be crushed below a readable
-    width — filters shrink / wrap first.
-  */
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: var(--space-100);
-  min-width: min(100%, calc(var(--space-1000) * 2));
-  max-width: 100%;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-200);
+  margin-left: auto;
+
+  && button {
+    background: var(--color-surfaces-container);
+    color: var(--color-text-icon-primary);
+    border-color: transparent;
+  }
+
+  && button:hover {
+    background: var(--color-surfaces-on-container);
+    color: var(--color-text-icon-primary);
+  }
+
+  @container report-header (max-width: 720px) {
+    margin-left: 0;
+    justify-content: flex-start;
+  }
 `;
 
 const Title = styled.h1`
   margin: 0;
+  flex: 1 1 auto;
   color: var(--color-text-icon-on-primary);
   font-size: var(--type-size-page);
   font-weight: var(--font-weight-bold);
@@ -242,15 +267,31 @@ export const HeaderOutlineButton = HeaderActionButton;
 
 const Description = styled.p`
   margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
   color: var(--color-text-icon-on-secondary);
   font-size: var(--type-size-body);
   font-weight: var(--font-weight-regular);
   line-height: 1.35;
-  /* Wrap instead of truncating; clamp at two lines so the banner cannot blow open. */
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
+  overflow-wrap: break-word;
+`;
+
+/** Title row, then the description with Filter locked to its last line. */
+const Intro = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-100);
+  width: 100%;
+  min-width: 0;
+`;
+
+const DescriptionRow = styled.div`
+  display: flex;
+  align-items: last baseline;
+  justify-content: space-between;
+  gap: var(--space-400);
+  width: 100%;
+  min-width: 0;
 `;
 
 /**
@@ -284,6 +325,8 @@ const ReportDropdownMenuStyles = createGlobalStyle`
   */
   [role='listbox'] {
     box-sizing: border-box;
+    /* Above the filter popover (z-index 20) so a choice stays clickable. */
+    z-index: 40;
     width: max-content;
     min-width: max(
       var(--radix-select-trigger-width, 0px),
@@ -335,7 +378,6 @@ const FiltersBelow = styled.div`
   width: 100%;
   min-width: 0;
   max-width: 100%;
-  padding: 0 var(--space-500) var(--space-500);
 
   /* Search / free-text grows; dropdowns keep locked widths. */
   & > *:has(input:not([placeholder='MM/DD/YY'])) {
@@ -384,20 +426,24 @@ const FiltersBelow = styled.div`
     align-items: center;
     justify-content: flex-start;
     width: 100%;
-    height: var(--space-700);
+    height: auto;
+    min-height: var(--space-700);
     min-width: 0;
     max-width: 100%;
-    overflow: hidden;
+    overflow: visible;
     text-align: left;
+    white-space: normal;
   }
 
   & [role='combobox'] > span:first-child {
     flex: 1 1 auto;
     min-width: 0;
     max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    height: auto;
+    overflow: visible;
+    text-overflow: unset;
+    white-space: normal;
+    overflow-wrap: break-word;
     text-align: left;
   }
 
@@ -429,136 +475,9 @@ const FiltersBelow = styled.div`
   }
 `;
 
-const Filters = styled.div`
-  display: flex;
-  flex: 0 1 auto;
-  flex-wrap: nowrap;
-  align-items: flex-end;
-  justify-content: flex-start;
-  /* Push the cluster to the hero’s padded right edge; leftover sits before it. */
-  margin-left: auto;
-  /* Shrink-wrap to each field’s locked width (date / longest option). */
-  width: max-content;
-  /* 12px gutters between every adjacent filter — same on every subpage. */
-  gap: ${FILTER_GUTTER};
-  min-width: 0;
-  max-width: min(75%, 100%);
-
-  /*
-    DateInput range — one fixed width app-wide. cake& leaves field min-width:0
-    so MM/DD/YY collapses; stretch the labeled column + input row, then split
-    the room evenly across the two date fields.
-  */
-  & > *:has(input[placeholder='MM/DD/YY']) {
-    flex: 0 0 auto;
-    box-sizing: border-box;
-    width: ${FILTER_DATE_WIDTH};
-    min-width: ${FILTER_DATE_WIDTH};
-    max-width: ${FILTER_DATE_WIDTH};
-  }
-
-  & > *:has(input[placeholder='MM/DD/YY']) > * {
-    box-sizing: border-box;
-    width: 100%;
-    max-width: none;
-    align-items: stretch;
-  }
-
-  & > *:has(input[placeholder='MM/DD/YY']) *:has(> input[placeholder='MM/DD/YY']) {
-    box-sizing: border-box;
-    width: 100%;
-    max-width: none;
-    flex: 1 1 auto;
-  }
-
-  & > *:has(input[placeholder='MM/DD/YY']) input[placeholder='MM/DD/YY'] {
-    box-sizing: border-box;
-    flex: 1 1 0;
-    width: auto;
-    min-width: ${FILTER_DATE_FIELD_MIN};
-  }
-
-  /* Dropdowns: width locked by FilterDropdownField sizer — do not flex-grow. */
-  & > :not(:has(input[placeholder='MM/DD/YY'])) {
-    flex: 0 1 auto;
-    min-width: 0;
-    max-width: min(100%, ${FILTER_MAX_WIDTH});
-  }
-
-  /*
-    Closed trigger — fixed height, left-aligned. Selected value ellipsizes
-    inside the locked width so picking a longer option never resizes the field.
-  */
-  & [role='combobox'] {
-    box-sizing: border-box;
-    align-items: center;
-    justify-content: flex-start;
-    width: 100%;
-    height: var(--space-700);
-    min-width: 0;
-    max-width: 100%;
-    overflow: hidden;
-    text-align: left;
-  }
-
-  & [role='combobox'] > span:first-child {
-    flex: 1 1 auto;
-    min-width: 0;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    text-align: left;
-  }
-
-  & [role='combobox'] > span:last-child {
-    flex: 0 0 auto;
-    align-self: center;
-  }
-
-  /* Title above; filters wrap — date range keeps a full row when tight. */
-  @container report-header (max-width: 720px) {
-    margin-left: 0;
-    width: 100%;
-    max-width: 100%;
-    flex-wrap: wrap;
-    gap: ${FILTER_GUTTER};
-
-    & > *:has(input[placeholder='MM/DD/YY']) {
-      flex: 1 1 100%;
-      width: 100%;
-      min-width: 0;
-      max-width: 100%;
-    }
-
-    & > *:has(input[placeholder='MM/DD/YY']) > *,
-    & > *:has(input[placeholder='MM/DD/YY']) *:has(> input[placeholder='MM/DD/YY']) {
-      width: 100%;
-      max-width: none;
-    }
-
-    & > :not(:has(input[placeholder='MM/DD/YY'])) {
-      flex: 1 1 calc((100% - ${FILTER_GUTTER}) / 2);
-      width: auto;
-      min-width: 0;
-      max-width: 100%;
-    }
-  }
-
-  /* One filter per line. */
-  @container report-header (max-width: 480px) {
-    & > * {
-      flex: 1 1 100%;
-      width: auto;
-      min-width: 0;
-      max-width: 100%;
-    }
-  }
-`;
-
 /**
  * Locks the closed Dropdown width to the longest option label (capped). Width
- * stays constant as the selection changes; the visible value ellipsizes inside.
+ * stays constant as the selection changes; a longer value wraps inside it.
  */
 const FilterDropdownField = styled.div`
   display: inline-grid;
@@ -641,7 +560,11 @@ export function ReportFilterDropdown({
 export const MetricGrid = styled.div`
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /*
+    As many columns as fit, collapsing empty tracks so three cards fill the
+    row the same way four do. No blank column at the end.
+  */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   gap: var(--space-200);
   width: 100%;
   max-width: 100%;
@@ -650,14 +573,6 @@ export const MetricGrid = styled.div`
   & > * {
     min-width: 0;
     max-width: 100%;
-  }
-
-  @container report-content (max-width: 900px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  @container report-content (max-width: 480px) {
-    grid-template-columns: minmax(0, 1fr);
   }
 `;
 
@@ -692,11 +607,30 @@ const MetricCaption = styled.p`
   line-height: 1.35;
 `;
 
-const PanelCard = styled(Card)`
+const PanelCard = styled(Card)<{ $fullscreen?: boolean }>`
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
   min-width: 0;
+
+  ${({ $fullscreen }) =>
+    $fullscreen
+      ? css`
+          /* WindowFrame uses backdrop-filter, so fixed covers that frame, sidebar included. */
+          position: fixed;
+          inset: 0;
+          z-index: 30;
+          display: flex;
+          flex-direction: column;
+          width: auto;
+          max-width: none;
+          height: auto;
+          margin: 0;
+          border-radius: 0;
+          overflow: auto;
+          background: var(--color-surfaces-canvas);
+        `
+      : null}
 `;
 
 const SectionInner = styled.div`
@@ -723,9 +657,7 @@ const SectionTitle = styled.h2`
   font-size: var(--type-size-subtitle);
   font-weight: var(--font-weight-bold);
   line-height: 1.35;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
 `;
 
 export function ReportPage({
@@ -754,18 +686,125 @@ export function ReportPage({
   );
 }
 
+/** A filter the user has changed from its default. Shown as a chip under the banner. */
+export interface FilterSetting {
+  id: string;
+  /** Chip text, including the filter name and the chosen value. */
+  label: string;
+  onRemove: () => void;
+}
+
+type FilterOption = { value: string; label: string };
+
+/**
+ * Chip for a dropdown whose value differs from its default (usually "all").
+ * Pass `options` when the stored value is an id rather than the visible label.
+ */
+export function choiceSetting(
+  id: string,
+  name: string,
+  value: string,
+  onClear: () => void,
+  options?: readonly FilterOption[],
+  defaultValue = 'all',
+): FilterSetting | null {
+  if (value === defaultValue) return null;
+  const picked = options?.find((option) => option.value === value)?.label ?? value;
+  return { id, label: `${name}: ${picked}`, onRemove: onClear };
+}
+
+/** Chip for a non-empty search or free-text filter. */
+export function textSetting(
+  id: string,
+  name: string,
+  value: string,
+  onClear: () => void,
+): FilterSetting | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  return { id, label: `${name}: ${trimmed}`, onRemove: onClear };
+}
+
+/** Chip for a date range once either end is filled in. */
+export function dateRangeSetting(
+  range: { start: string; end: string },
+  onClear: () => void,
+): FilterSetting | null {
+  const start = range.start.trim();
+  const end = range.end.trim();
+  if (!start && !end) return null;
+  const shown = start && end ? `${start} – ${end}` : start || end;
+  return { id: 'date-range', label: `Date range: ${shown}`, onRemove: onClear };
+}
+
+export function filterSettings(
+  ...items: Array<FilterSetting | null | undefined | false>
+): FilterSetting[] {
+  return items.filter((item): item is FilterSetting => Boolean(item));
+}
+
+/** Plain text control on the description's last line, bottom right. */
+const FilterButton = styled(Button).attrs({
+  size: 'sm',
+  intent: 'secondary',
+  variant: 'ghost',
+  underline: false,
+})<{ $open: boolean }>`
+  && {
+    background: transparent;
+    color: var(--color-text-icon-on-primary);
+    border-color: transparent;
+  }
+
+  &&:hover {
+    background: transparent;
+    color: var(--color-text-icon-on-primary);
+  }
+
+  && svg {
+    transform: ${({ $open }) => ($open ? 'rotate(180deg)' : 'none')};
+  }
+`;
+
+const AppliedFilters = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-150);
+  width: 100%;
+  min-width: 0;
+`;
+
+/**
+ * Solid primary fill. The default chip wash is a light tint and sits too close
+ * to the page background.
+ */
+const FilterChip = styled(Chip)`
+  && {
+    background: var(--color-primary-primary);
+    color: var(--color-text-icon-on-primary);
+  }
+
+  &&:hover {
+    background: var(--color-primary-primary-hover);
+    color: var(--color-text-icon-on-primary);
+  }
+`;
+
 interface ReportHeaderProps {
   title: string;
   description: string;
   filters?: ReactNode;
   /**
-   * `end` — filters sit beside the title (default report pages).
-   * `below` — filters sit under the title inside the same blue banner.
+   * Kept so existing call sites still typecheck. Filter controls expand inside
+   * the gradient header.
    */
   filtersPlacement?: 'end' | 'below';
-  /** Optional leading summary on the below-banner row (shares the line with actions). */
+  /** Settings the user has changed. Rendered as chips under the banner. */
+  appliedFilters?: FilterSetting[];
+  /** Optional summary under the banner (for example a selected policy). */
   meta?: ReactNode;
-  /** Optional CTAs rendered just below the banner, right-justified (e.g. Add rate). */
+  /** Primary action on the title row (e.g. Add rate). */
   actions?: ReactNode;
 }
 
@@ -773,34 +812,63 @@ export function ReportHeader({
   title,
   description,
   filters,
-  filtersPlacement = 'end',
+  appliedFilters = [],
   meta,
   actions,
 }: ReportHeaderProps) {
-  const showActionRow = Boolean(meta || actions);
-  const filtersBelow = filtersPlacement === 'below';
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   return (
     <HeaderStack>
       <HeaderCard>
         <ReportDropdownMenuStyles />
         <HeaderInner>
-          <Titles>
-            <Title>{title}</Title>
-            <Description>{description}</Description>
-          </Titles>
-          {filters && !filtersBelow ? <Filters>{filters}</Filters> : null}
+          <Intro>
+            <TitleRow>
+              <Title>{title}</Title>
+              {actions ? <BannerActions>{actions}</BannerActions> : null}
+            </TitleRow>
+            <DescriptionRow>
+              <Description>{description}</Description>
+              {filters ? (
+                <FilterButton
+                  type="button"
+                  $open={filtersOpen}
+                  aria-expanded={filtersOpen}
+                  aria-controls="report-header-filters"
+                  endIcon={<ChevronDown size={16} aria-hidden />}
+                  onClick={() => setFiltersOpen((open) => !open)}
+                >
+                  Filter
+                </FilterButton>
+              ) : null}
+            </DescriptionRow>
+          </Intro>
+          {filters && filtersOpen ? (
+            <FiltersBelow id="report-header-filters" role="search" aria-label={`${title} filters`}>
+              {filters}
+            </FiltersBelow>
+          ) : null}
         </HeaderInner>
-        {filters && filtersBelow ? (
-          <FiltersBelow role="search" aria-label="Decision filters">
-            {filters}
-          </FiltersBelow>
-        ) : null}
       </HeaderCard>
-      {showActionRow ? (
+      {appliedFilters.length > 0 ? (
+        <AppliedFilters aria-label="Applied filters">
+          {appliedFilters.map((filter) => (
+            <FilterChip
+              key={filter.id}
+              type="primary"
+              size="sm"
+              onRemove={filter.onRemove}
+              removeLabel={`Remove ${filter.label}`}
+            >
+              {filter.label}
+            </FilterChip>
+          ))}
+        </AppliedFilters>
+      ) : null}
+      {meta ? (
         <HeaderActions>
-          {meta ? <HeaderMeta>{meta}</HeaderMeta> : null}
-          {actions ? <HeaderActionGroup>{actions}</HeaderActionGroup> : null}
+          <HeaderMeta>{meta}</HeaderMeta>
         </HeaderActions>
       ) : null}
     </HeaderStack>
@@ -850,9 +918,9 @@ const SectionHeader = styled.div`
   min-width: 0;
   max-width: 100%;
 
-  /* Trailing actions keep their own width (e.g. 320px search); only shrink if needed. */
+  /* Title wraps; the tool cluster (search + full screen) keeps its place on the right. */
   & > :last-child:not(:only-child) {
-    flex: 0 1 auto;
+    flex: 0 0 auto;
     min-width: 0;
   }
 `;
@@ -873,44 +941,380 @@ const SectionNote = styled.p`
   line-height: 1.35;
 `;
 
+const SectionTools = styled.div`
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-200);
+  max-width: 100%;
+  min-width: 0;
+`;
+
+/** True while a data panel is expanded to the window frame. Tables read this to fit columns. */
+const DataSurfaceFitContext = createContext(false);
+
 export function ReportPanel({ title, note, actions, children }: ReportPanelProps) {
+  const [fullscreen, setFullscreen] = useState(false);
+
+  useEffect(() => {
+    if (!fullscreen) return undefined;
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      if (document.querySelector('[role="menu"], [role="dialog"][data-state="open"]')) return;
+      setFullscreen(false);
+    }
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [fullscreen]);
+
   return (
-    <PanelCard>
-      <SectionInner>
-        <SectionHeader>
-          <SectionIntro>
-            <SectionTitle>{title}</SectionTitle>
-            {note ? <SectionNote>{note}</SectionNote> : null}
-          </SectionIntro>
-          {actions}
-        </SectionHeader>
-        {children}
-      </SectionInner>
-    </PanelCard>
+    <DataSurfaceFitContext.Provider value={fullscreen}>
+      <PanelCard
+        $fullscreen={fullscreen}
+        data-surface={fullscreen ? 'fit' : undefined}
+      >
+        <SectionInner>
+          <SectionHeader>
+            <SectionIntro>
+              <SectionTitle>{title}</SectionTitle>
+              {note ? <SectionNote>{note}</SectionNote> : null}
+            </SectionIntro>
+            <SectionTools>
+              {actions}
+              <IconButton
+                label={fullscreen ? `Exit full screen, ${title}` : `Full screen, ${title}`}
+                icon={fullscreen ? <Minimize2 /> : <Maximize2 />}
+                size="sm"
+                variant="ghost"
+                intent="secondary"
+                aria-pressed={fullscreen}
+                onClick={() => setFullscreen((open) => !open)}
+              />
+            </SectionTools>
+          </SectionHeader>
+          {children}
+        </SectionInner>
+      </PanelCard>
+    </DataSurfaceFitContext.Provider>
   );
 }
 
 /**
- * Track sizes for `$cols` on ReportTable. Same template on every row so header
- * and body stay aligned. Never use `auto` / `max-content` floors — each cake&
- * row is its own grid, and content-sized tracks misalign across rows.
+ * Track hints for `$cols` on ReportTable. ReportTable measures the real
+ * content and replaces these with one shared pixel width per column, so a
+ * short value stays narrow and a long one grows. The hints only cover the
+ * first layout, before that measurement lands.
  *
- * Token floors keep columns readable; when the panel is narrower than the sum
- * of floors, TableScroll shows a horizontal scrollbar instead of crushing text.
- * `fr` weights keep relative proportions on wide panels.
+ * Same template on every row — each cake& row is its own grid, so per-row
+ * `max-content` tracks would drift out of alignment.
  */
 export const reportCol = {
-  /** GPU, Server, Status, Time — short labels */
-  compact: 'minmax(var(--space-1000), 1fr)',
-  /** Utilization, Idle hours, Temperature, $, counts — numeric / medium */
-  metric: 'minmax(calc(var(--space-1000) + var(--space-500)), 1.25fr)',
-  /** Rule, Scope, Notified, Provider, Why, model name */
-  wide: 'minmax(calc(var(--space-1000) * 2), 2.5fr)',
-  /** Match text, deployment + badge cluster, long prompts */
-  widePlus: 'minmax(calc(var(--space-1000) * 3), 3.5fr)',
-  /** Row actions / expand control — wide enough for an "Actions" header. */
-  icon: 'minmax(var(--space-1000), var(--space-1000))',
+  /** Model, Environment, Runtime, Status — short labels. */
+  compact: 'max-content',
+  /** Requests per minute, Price per 1M tokens, counts. */
+  metric: 'max-content',
+  /** Infrastructure, Provider, policy, workspace. */
+  wide: 'max-content',
+  /** Deployment name, endpoint, long prompt text. */
+  widePlus: 'max-content',
+  /** Row actions. */
+  icon: 'max-content',
 } as const;
+
+function isVisuallyHidden(el: HTMLElement): boolean {
+  const style = getComputedStyle(el);
+  if (style.clip === 'rect(0px, 0px, 0px, 0px)' || style.clipPath === 'inset(50%)') return true;
+  return style.position === 'absolute' && style.width === '1px' && style.height === '1px';
+}
+
+/** Off-screen copy of a cell with visually hidden accessible names removed. */
+function cloneCell(cell: HTMLElement): { host: HTMLElement; clone: HTMLElement } {
+  const host = document.createElement('div');
+  host.style.cssText =
+    'position:fixed;left:-10000px;top:0;visibility:hidden;width:max-content;pointer-events:none;';
+  const clone = cell.cloneNode(true) as HTMLElement;
+  const liveNodes = [...cell.querySelectorAll<HTMLElement>('*')];
+  host.appendChild(clone);
+  document.body.appendChild(host);
+  const cloneNodes = [...clone.querySelectorAll<HTMLElement>('*')];
+  liveNodes.forEach((node, index) => {
+    if (isVisuallyHidden(node)) cloneNodes[index]?.remove();
+  });
+  return { host, clone };
+}
+
+/**
+ * Border-box width of a cell's content on one line, including its padding.
+ * Measured off-screen so the current column width cannot clamp it.
+ * Visually hidden accessible names are dropped so an icon button stays icon-sized.
+ */
+function naturalCellWidth(cell: HTMLElement, singleLine = false): number {
+  const { host, clone } = cloneCell(cell);
+  const style = getComputedStyle(cell);
+  clone.style.boxSizing = 'border-box';
+  clone.style.display = style.display;
+  clone.style.gap = style.gap;
+  clone.style.paddingLeft = style.paddingLeft;
+  clone.style.paddingRight = style.paddingRight;
+  clone.style.font = style.font;
+  clone.style.letterSpacing = style.letterSpacing;
+  clone.style.width = 'max-content';
+  clone.style.minWidth = '0';
+  clone.style.maxWidth = 'none';
+  clone.style.whiteSpace = 'nowrap';
+  if (singleLine) {
+    clone.querySelectorAll<HTMLElement>('*').forEach((node) => {
+      if (node.hasAttribute('data-track-width')) return;
+      node.style.whiteSpace = 'nowrap';
+      node.style.maxWidth = 'none';
+      node.style.overflow = 'visible';
+      node.style.textOverflow = 'clip';
+    });
+  }
+  const width = Math.ceil(clone.getBoundingClientRect().width);
+  host.remove();
+  return width;
+}
+
+/**
+ * Narrowest border-box that still keeps every word and badge on one line.
+ * Hyphenated tokens (Open-70B, Provider-hosted) stay intact. Spaces may wrap.
+ */
+function tokenFloorWidth(cell: HTMLElement): number {
+  const { host, clone } = cloneCell(cell);
+  const texts: Text[] = [];
+  const walker = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) texts.push(walker.currentNode as Text);
+  texts.forEach((node) => {
+    node.textContent = (node.textContent ?? '').replace(/-/g, '\u2011');
+  });
+  const style = getComputedStyle(cell);
+  clone.style.boxSizing = 'border-box';
+  clone.style.display = 'flex';
+  clone.style.flexWrap = 'wrap';
+  clone.style.alignItems = 'flex-start';
+  clone.style.gap = style.gap;
+  clone.style.paddingLeft = style.paddingLeft;
+  clone.style.paddingRight = style.paddingRight;
+  clone.style.font = style.font;
+  clone.style.letterSpacing = style.letterSpacing;
+  clone.style.width = 'min-content';
+  clone.style.minWidth = '0';
+  clone.style.maxWidth = 'none';
+  clone.style.height = 'auto';
+  clone.style.overflow = 'visible';
+  clone.style.whiteSpace = 'normal';
+  clone.style.wordBreak = 'normal';
+  clone.style.overflowWrap = 'normal';
+  clone.querySelectorAll<HTMLElement>('*').forEach((node) => {
+    /* A marked track keeps its own width so a quota bar is not crushed to one word. */
+    if (node.hasAttribute('data-track-width')) return;
+    node.style.whiteSpace = 'normal';
+    node.style.wordBreak = 'normal';
+    node.style.overflowWrap = 'normal';
+    node.style.width = 'auto';
+    node.style.maxWidth = 'none';
+    node.style.minWidth = 'min-content';
+    node.style.height = 'auto';
+    node.style.overflow = 'visible';
+    node.style.flex = '0 1 auto';
+  });
+  let width = Math.ceil(clone.getBoundingClientRect().width);
+  if (cell.getAttribute('role') === 'columnheader') {
+    const label = clone.querySelector('span');
+    const buttons = [...clone.querySelectorAll('button')];
+    if (label && buttons.length > 0) {
+      const labelWidth = label.getBoundingClientRect().width;
+      const buttonWidth = buttons.reduce(
+        (sum, button) => sum + button.getBoundingClientRect().width,
+        0,
+      );
+      const innerGap = parseFloat(getComputedStyle(clone).gap) || 0;
+      const pad = parseFloat(clone.style.paddingLeft) + parseFloat(clone.style.paddingRight);
+      width = Math.max(width, Math.ceil(labelWidth + buttonWidth + innerGap + pad + 4));
+    }
+  }
+  host.remove();
+  return width;
+}
+
+/**
+ * Pull `widths` down toward `floors` until they sum to `budget`.
+ * Columns with more spare width give up more, so short columns stay put.
+ * Returns `floors` when even those still overflow.
+ */
+function shrinkToward(widths: number[], floors: number[], budget: number): number[] {
+  const sum = widths.reduce((total, width) => total + width, 0);
+  if (sum <= budget) return widths;
+  const slack = widths.map((width, index) => Math.max(0, width - floors[index]));
+  const totalSlack = slack.reduce((total, width) => total + width, 0);
+  if (totalSlack <= 0) return widths;
+  const need = Math.min(sum - budget, totalSlack);
+  const next = widths.map((width, index) => width - (slack[index] * need) / totalSlack);
+  const rounded = next.map((width, index) =>
+    Math.min(widths[index], Math.max(floors[index], Math.floor(width))),
+  );
+  let leftover = budget - rounded.reduce((total, width) => total + width, 0);
+  const order = rounded
+    .map((_, index) => index)
+    .sort((left, right) => slack[right] - slack[left] || widths[right] - widths[left]);
+  let cursor = 0;
+  while (leftover > 0 && cursor < order.length * Math.max(1, widths.length)) {
+    const index = order[cursor % order.length];
+    if (rounded[index] < widths[index]) {
+      rounded[index] += 1;
+      leftover -= 1;
+    }
+    cursor += 1;
+  }
+  return rounded;
+}
+
+/**
+ * Grow content-sized columns so they fill `available`.
+ * Wider columns receive more of the extra space, so short values stay narrow.
+ */
+function expandToFill(widths: number[], available: number, gap: number): number[] {
+  const gaps = gap * Math.max(0, widths.length - 1);
+  const budget = Math.floor(available - gaps);
+  const sum = widths.reduce((total, width) => total + width, 0);
+  if (budget <= sum || sum <= 0) return widths;
+  const scale = budget / sum;
+  const next = widths.map((width) => Math.max(1, Math.floor(width * scale)));
+  let leftover = budget - next.reduce((total, width) => total + width, 0);
+  const order = next
+    .map((_, index) => index)
+    .sort((left, right) => widths[right] - widths[left]);
+  let cursor = 0;
+  while (leftover > 0 && order.length > 0 && cursor < order.length * next.length) {
+    next[order[cursor % order.length]] += 1;
+    leftover -= 1;
+    cursor += 1;
+  }
+  return next;
+}
+
+/**
+ * Fit content-sized columns into `available` without equalizing them.
+ * Spare width (past the longest word) comes off the widest columns first,
+ * so labels wrap at spaces. Words and badges stay whole unless the frame
+ * is narrower than those words.
+ */
+function condenseToFit(
+  naturals: number[],
+  softFloors: number[],
+  hardFloors: number[],
+  available: number,
+  gap: number,
+  locked: boolean[] = [],
+): number[] {
+  const gaps = gap * Math.max(0, naturals.length - 1);
+  const budget = Math.floor(available - gaps);
+  if (budget <= 0 || naturals.reduce((total, width) => total + width, 0) <= budget) {
+    return naturals;
+  }
+  const clamp = (floor: number, natural: number) => Math.min(natural, Math.max(1, floor));
+  const soft = softFloors.map((floor, index) => clamp(floor, naturals[index]));
+  const hard = hardFloors.map((floor, index) => Math.min(soft[index], clamp(floor, naturals[index])));
+  let fitted = shrinkToward(naturals, soft, budget);
+  fitted = shrinkToward(fitted, hard, budget);
+  const fittedSum = fitted.reduce((total, width) => total + width, 0);
+  if (fittedSum <= budget) return fitted;
+  /* Keep sorted header columns wide enough for their sort arrow; scale the rest. */
+  const lockedSum = fitted.reduce((total, width, index) => total + (locked[index] ? width : 0), 0);
+  const freeSum = fittedSum - lockedSum;
+  const freeBudget = budget - lockedSum;
+  const canKeepLocked = lockedSum > 0 && freeSum > 0 && freeBudget > 0;
+  const scale = canKeepLocked ? freeBudget / freeSum : budget / fittedSum;
+  const scaled = fitted.map((width, index) =>
+    canKeepLocked && locked[index] ? width : Math.max(1, Math.floor(width * scale)),
+  );
+  let leftover = budget - scaled.reduce((total, width) => total + width, 0);
+  const order = scaled
+    .map((_, index) => index)
+    .filter((index) => !canKeepLocked || !locked[index])
+    .sort((left, right) => fitted[right] - fitted[left]);
+  let cursor = 0;
+  while (leftover > 0 && order.length > 0 && cursor < order.length * scaled.length) {
+    scaled[order[cursor % order.length]] += 1;
+    leftover -= 1;
+    cursor += 1;
+  }
+  return scaled;
+}
+
+/**
+ * One pixel width per column: the widest cell in that column, capped so a paragraph can wrap.
+ * When `availableWidth` is wider than that content, columns grow to fill it.
+ * Full screen (`fit`) shrinks and wraps when the content is wider than the frame.
+ * `scroll` keeps each label on one line and lets the table run wider than the panel.
+ */
+function measureColumnTracks(
+  root: HTMLElement,
+  availableWidth?: number,
+  fit?: boolean,
+  scroll?: boolean,
+): string | null {
+  const table = root.querySelector<HTMLElement>('[role="table"]');
+  if (!table) return null;
+  const rows = [...table.querySelectorAll<HTMLElement>('[role="row"]')].filter(
+    (row) => row.closest('[role="table"]') === table,
+  );
+  const matrix = rows.map((row) => [
+    ...row.querySelectorAll<HTMLElement>(
+      ':scope > div:nth-child(2) > [role="gridcell"], :scope > div:nth-child(2) > [role="columnheader"]',
+    ),
+  ]);
+  const count = matrix.reduce((max, cells) => Math.max(max, cells.length), 0);
+  if (count === 0) return null;
+  const space = parseFloat(getComputedStyle(root).getPropertyValue('--space-1000')) || 80;
+  const min = space / 2;
+  const cap = space * 4;
+  const widths = Array.from({ length: count }, () => min);
+  const softFloors = Array.from({ length: count }, () => min);
+  const hardFloors = Array.from({ length: count }, () => 0);
+  const locked = Array.from({ length: count }, () => false);
+  for (const cells of matrix) {
+    if (cells.length !== count) continue;
+    cells.forEach((cell, index) => {
+      const isHeader = cell.getAttribute('role') === 'columnheader';
+      const measured =
+        scroll && isHeader ? tokenFloorWidth(cell) + 2 : naturalCellWidth(cell, scroll) + 2;
+      const natural = scroll ? measured : Math.min(cap, measured);
+      const token = Math.min(natural, tokenFloorWidth(cell));
+      widths[index] = Math.max(widths[index], natural);
+      softFloors[index] = Math.max(softFloors[index], token);
+      const hasSortButton =
+        cell.getAttribute('role') === 'columnheader' && cell.querySelector('button') !== null;
+      if (hasSortButton) locked[index] = true;
+      if (cell.getAttribute('role') !== 'columnheader' || hasSortButton) {
+        hardFloors[index] = Math.max(hardFloors[index], token);
+      }
+    });
+  }
+  const gap = fit
+    ? 0
+    : parseFloat(getComputedStyle(root).getPropertyValue('--space-150')) || 10;
+  const contentWidth = widths.reduce((total, width) => total + width, 0) + gap * Math.max(0, count - 1);
+  let fitted = widths;
+  if (availableWidth && availableWidth > 0) {
+    fitted =
+      scroll && contentWidth > availableWidth
+        ? widths
+        : contentWidth <= availableWidth
+        ? expandToFill(widths, availableWidth, gap)
+        : condenseToFit(
+            widths,
+            softFloors,
+            hardFloors.map((floor, index) => (floor > 0 ? floor : softFloors[index])),
+            availableWidth,
+            gap,
+            locked,
+          );
+  }
+  return fitted.map((width) => `${Math.ceil(width)}px`).join(' ');
+}
 
 /** Text-heavy columns grow into leftover width (fallback when $cols is omitted). */
 const wideColumnCss = css`
@@ -1034,48 +1438,77 @@ export const CellSecondary = styled.span`
 
 type ReportTableStyledProps = {
   /**
-   * Shared grid-template-columns for the data cells (not rails). Build from
-   * `reportCol` pieces. Same tracks on every row → header/body aligned and
-   * the panel width fills without equal-flex gutters.
+   * Shared grid-template-columns for the data cells (not rails).
+   * Pixel tracks from content measurement, so every row lines up and each
+   * column stays as wide as its own content.
    */
   $cols?: string;
+  /** Full screen: tracks already fit the frame, and text wraps inside them. */
+  $fit?: boolean;
+  /** Labels stay on one line; the table may be wider than the panel. */
+  $scroll?: boolean;
 };
 
 /**
  * Scrollport for ReportTable. PageScroll keeps overflow-x:hidden on the page;
- * wide column floors scroll here inside the panel instead.
+ * columns that outgrow the panel scroll here instead.
+ * Full screen condenses columns so this port does not scroll sideways.
  */
-const TableScroll = styled.div`
+const TableScroll = styled.div<{ $scroll?: boolean }>`
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  overflow-x: auto;
+  overflow-x: ${({ $scroll }) => ($scroll ? 'auto' : 'hidden')};
+`;
+
+/** Shared cell rules so a label stays inside its track. */
+const containedCellCss = css`
+  flex: none !important;
+  box-sizing: border-box;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  /* Small gutter so neighboring labels do not touch. */
+  padding-inline: var(--space-150) !important;
+  overflow: hidden;
+  white-space: normal;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  text-align: left;
 `;
 
 /**
- * Inner cake& Table. Pass `$cols` from `reportCol` so every row shares the same
- * tracks. Text wraps inside a readable floor; when floors exceed the panel,
- * TableScroll shows a horizontal scrollbar.
+ * Inner cake& Table. `$cols` is one shared track list (content-sized pixels).
+ * Columns hug their content; the row still fills the panel, and TableScroll
+ * scrolls sideways only when the content is wider than the panel.
  * WideDataCell / CompactDataCell (and `$wide`) only matter when `$cols` is omitted.
  */
 const StyledReportTable = styled(Table)<ReportTableStyledProps>`
   box-sizing: border-box;
-  width: 100%;
-  /* Grow with column floors so TableScroll can overflow; fill when roomy. */
-  min-width: min-content;
+  && {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
 
   /*
     cake& DataRow/HeaderRow reserve 48px rails for checkbox + row action.
-    Collapse unused rails so data columns fill the panel. min-content on the
-    middle track lets reportCol floors drive horizontal overflow.
+    Collapse unused rails so data columns fill the panel.
   */
   &:not(:has([role='checkbox'])) [role='row'] {
-    grid-template-columns: 0 minmax(min-content, 1fr) 0 !important;
+    grid-template-columns: 0 minmax(0, 1fr) 0 !important;
   }
 
   &:has([role='checkbox']) [role='row'] {
-    grid-template-columns: var(--space-800) minmax(min-content, 1fr) 0 !important;
+    grid-template-columns: var(--space-800) minmax(0, 1fr) 0 !important;
+  }
+
+  [role='row'] {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
   }
 
   &:not(:has([role='checkbox'])) [role='row'] > [role='gridcell']:first-child,
@@ -1097,48 +1530,42 @@ const StyledReportTable = styled(Table)<ReportTableStyledProps>`
   */
   [role='row'] > div:nth-child(2) {
     align-items: stretch;
-    width: 100%;
-    min-width: min-content;
-    overflow: visible;
+    justify-content: start;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
   }
 
   [role='row'] > div:nth-child(2) > [role='gridcell'] {
     border-top: none;
   }
 
-  ${({ $cols }) =>
+  ${({ $cols, $fit }) =>
     $cols
       ? css`
           [role='row'] > div:nth-child(2) {
             display: grid !important;
             grid-template-columns: ${$cols};
             align-items: stretch;
-            column-gap: 0;
+            /*
+              Full screen drops the extra track gap. Cell padding already
+              separates labels, which keeps each word — and a sort control —
+              on one line.
+            */
+            column-gap: ${$fit ? '0' : 'var(--space-150)'};
+            justify-content: start;
           }
 
           [role='row'] > div:nth-child(2) > [role='columnheader'],
           [role='row'] > div:nth-child(2) > [role='gridcell'] {
-            flex: none !important;
-            width: auto;
-            min-width: 0;
-            max-width: 100%;
-            overflow: visible;
-            white-space: normal;
-            /* Beat cake& DataCell/HeaderCell align-items:center. */
-            align-items: flex-start !important;
-            justify-content: flex-start !important;
-            text-align: left;
+            ${containedCellCss}
           }
         `
       : css`
           :where([role='row'] > div:nth-child(2) > [role='columnheader']),
           :where([role='row'] > div:nth-child(2) > [role='gridcell']) {
-            min-width: 0;
-            overflow: visible;
-            white-space: normal;
-            align-items: flex-start !important;
-            justify-content: flex-start !important;
-            text-align: left;
+            ${containedCellCss}
           }
         `}
 
@@ -1149,29 +1576,170 @@ const StyledReportTable = styled(Table)<ReportTableStyledProps>`
   }
 
   /*
-    Plain DataCell / HeaderCell text spans wrap instead of ellipsis.
+    Plain DataCell / HeaderCell text stays inside the track.
+    cake& labels are nowrap + ellipsis; that spills into the next column when
+    the word is wider than an 80px floor. Wrap inside the cell instead.
     Pills use CellBadge (own wrapping rules).
   */
   [role='row'] > div:nth-child(2) > [role='gridcell'] > span,
   [role='row'] > div:nth-child(2) > [role='columnheader'] > span {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: min-content;
     max-width: 100%;
     height: auto;
-    white-space: normal;
-    text-overflow: unset;
-    overflow: visible;
+    white-space: normal !important;
+    overflow-wrap: break-word;
+    word-break: normal;
+    text-overflow: unset !important;
+    overflow: hidden !important;
   }
+
+  [role='row'] > div:nth-child(2) > [role='gridcell'] {
+    flex-wrap: wrap !important;
+    align-content: flex-start;
+  }
+
+  [role='row'] > div:nth-child(2) > [role='columnheader'] {
+    flex-wrap: nowrap !important;
+    align-content: flex-start;
+  }
+
+  ${({ $fit }) =>
+    $fit
+      ? css`
+          [role='row'] > div:nth-child(2) > [role='gridcell'] {
+            flex-wrap: wrap !important;
+            align-content: flex-start;
+          }
+
+          [role='row'] > div:nth-child(2) > [role='columnheader'] {
+            flex-wrap: nowrap !important;
+            align-content: flex-start;
+          }
+
+          [role='row'] > div:nth-child(2) > [role='columnheader'] > span {
+            flex: 1 1 auto;
+            min-width: min-content;
+          }
+
+          /*
+            Wrap at spaces inside the track. Do not zero min-width — badges
+            keep min-content so a status label is not clipped mid-word.
+          */
+          [role='row'] > div:nth-child(2) > [role='gridcell'] > *:not(button),
+          [role='row'] > div:nth-child(2) > [role='columnheader'] > *:not(button) {
+            width: auto !important;
+            max-width: 100% !important;
+            white-space: normal !important;
+            overflow-wrap: break-word;
+            word-break: normal;
+          }
+        `
+      : null}
+
+  ${({ $scroll }) =>
+    $scroll
+      ? css`
+          && {
+            width: max-content;
+            min-width: 100%;
+            max-width: none;
+            overflow: visible;
+          }
+
+          &:not(:has([role='checkbox'])) [role='row'] {
+            grid-template-columns: 0 max-content 0 !important;
+          }
+
+          [role='row'] {
+            width: max-content !important;
+            min-width: 100% !important;
+            max-width: none !important;
+          }
+
+          [role='row'] > div:nth-child(2) {
+            width: max-content !important;
+            min-width: max-content !important;
+            max-width: none !important;
+            overflow: visible !important;
+          }
+
+          [role='row'] > div:nth-child(2) > [role='gridcell'] {
+            overflow: visible;
+            white-space: nowrap;
+          }
+
+          [role='row'] > div:nth-child(2) > [role='gridcell'] > *,
+          [role='row'] > div:nth-child(2) > [role='gridcell'] span {
+            flex: none;
+            max-width: none !important;
+            min-width: max-content;
+            overflow: visible !important;
+            white-space: nowrap !important;
+            text-overflow: unset !important;
+          }
+        `
+      : null}
 `;
 
-type ReportTableProps = ComponentProps<typeof StyledReportTable>;
+type ReportTableProps = ComponentProps<typeof StyledReportTable> & {
+  /** Keep labels on one line and scroll sideways instead of clipping them. */
+  scroll?: boolean;
+};
+
+/**
+ * Summary row. A light blue band so totals sit apart from the data.
+ * Primary text on azure-light stays about 13:1.
+ */
+export const TotalDataRow = styled(DataRow).attrs({ selectable: false })`
+  &&,
+  &&:hover {
+    background: var(--color-badge-azure-light);
+    box-shadow: none;
+  }
+`;
 
 /**
  * Report table with an internal horizontal scrollport. Same `$cols` / children
  * API as before — pages do not need to wrap it themselves.
+ * Columns hug their content, then grow or wrap so the row matches the width it is given.
  */
-export function ReportTable(props: ReportTableProps) {
+export function ReportTable({ $cols, children, header, scroll, ...props }: ReportTableProps) {
+  const fit = useContext(DataSurfaceFitContext);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [tracks, setTracks] = useState<string | null>(null);
+
+  useLayoutEffect(() => {
+    const root = scrollRef.current;
+    if (!root) return;
+    const measure = () => {
+      const row = root.querySelector<HTMLElement>('[role="row"]');
+      const rails = row
+        ? (row.firstElementChild?.getBoundingClientRect().width ?? 0) +
+          (row.lastElementChild?.getBoundingClientRect().width ?? 0)
+        : 0;
+      const available = Math.max(0, root.clientWidth - rails);
+      const next = measureColumnTracks(root, available, fit && !scroll, scroll);
+      setTracks((current) => (current === next ? current : next));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    return () => observer.disconnect();
+  });
+
   return (
-    <TableScroll>
-      <StyledReportTable {...props} />
+    <TableScroll ref={scrollRef} $scroll={scroll}>
+      <StyledReportTable
+        {...props}
+        header={header}
+        $cols={tracks ?? $cols}
+        $fit={fit && !scroll}
+        $scroll={scroll}
+      >
+        {children}
+      </StyledReportTable>
     </TableScroll>
   );
 }

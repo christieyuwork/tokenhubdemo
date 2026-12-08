@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   Button,
+  Card,
   DataRow,
   DateInput,
   HeaderCell,
@@ -9,7 +10,7 @@ import {
   ProgressBar,
   type DateRangeValue,
 } from '@cake-admin/cakeand';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronRight, TriangleAlert } from 'lucide-react';
 import styled from 'styled-components';
 import { StackedBarChart, type StackedBarSeries } from '../charts/StackedBarChart';
 import {
@@ -46,13 +47,17 @@ import {
 } from '../data/tokenClasses';
 import {
   CellBadge,
+  choiceSetting,
   CompactDataCell,
+  dateRangeSetting,
+  filterSettings,
   MetricCard,
   MetricGrid,
   ReportFilterDropdown,
   ReportHeader,
   ReportPanel,
   ReportTable,
+  TotalDataRow,
   ValueBadge,
   WideDataCell,
   reportCol,
@@ -92,18 +97,6 @@ const GROUP_NOUN: Record<GroupBy, string> = {
   team: 'team',
   cc: 'cost center',
 };
-
-const Mid = styled.div`
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
-  gap: var(--space-200);
-  width: 100%;
-  min-width: 0;
-
-  @container report-content (max-width: 900px) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-`;
 
 const CaptionStack = styled.span`
   display: flex;
@@ -170,14 +163,6 @@ const Money = styled.span<{ $bold?: boolean }>`
     $bold ? 'var(--font-weight-bold)' : 'var(--font-weight-medium)'};
 `;
 
-const ShareLine = styled.div`
-  display: flex;
-  align-items: center;
-  gap: var(--space-150);
-  width: 100%;
-  min-width: 0;
-`;
-
 const ShareMeter = styled.div`
   flex: 1 1 auto;
   min-width: var(--space-800);
@@ -189,34 +174,181 @@ const QuotaStack = styled.div`
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-100);
-  width: 100%;
-  min-width: calc(var(--space-1000) * 2);
+  width: max-content;
+  max-width: 100%;
 `;
 
-const HealthValue = styled.p`
+/** Keeps the bar wide enough for the amount to sit on one line under it. */
+const QuotaMeter = styled.div`
+  width: calc(var(--space-1000) * 2 + var(--space-800));
+  max-width: 100%;
+
+  & > * {
+    width: 100%;
+  }
+`;
+
+const QuotaAmount = styled.span`
+  color: var(--color-text-icon-secondary);
+  font-size: var(--type-size-caption);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.35;
+  white-space: nowrap;
+`;
+
+/** Thin callout. The daily chart owns the row above it. */
+const HighlightCard = styled(Card)`
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  min-width: 0;
+  background-color: var(--color-surfaces-container);
+  background-image: linear-gradient(
+    var(--color-warning-warn-overlay),
+    var(--color-warning-warn-overlay)
+  );
+  container-type: inline-size;
+  container-name: attribution-highlight;
+`;
+
+const HighlightAccent = styled.span`
+  flex: 0 0 var(--stroke-400);
+  background: var(--color-warning-warn);
+`;
+
+const HighlightIcon = styled.span`
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-self: center;
+  color: var(--color-warning-warn);
+
+  svg {
+    width: var(--space-300);
+    height: var(--space-300);
+  }
+`;
+
+const HighlightLabel = styled.h2`
+  margin: 0;
+  color: var(--color-text-icon-primary);
+  font-size: var(--type-size-caption);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.35;
+  white-space: nowrap;
+`;
+
+const HighlightFigure = styled.div`
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-150);
+  min-width: 0;
+`;
+
+const HighlightValue = styled.p`
   margin: 0;
   color: var(--color-text-icon-primary);
   font-size: var(--type-size-subtitle);
   font-weight: var(--font-weight-bold);
-  line-height: 1.35;
+  line-height: 1.2;
+  white-space: nowrap;
 `;
 
-const HealthNote = styled.p`
+const HighlightNote = styled.p`
   margin: 0;
   color: var(--color-text-icon-secondary);
   font-size: var(--type-size-caption);
+  font-weight: var(--font-weight-regular);
   line-height: 1.35;
+  white-space: nowrap;
 `;
 
-const HealthList = styled.ul`
+const FactValue = styled.dd`
+  margin: 0;
+  color: var(--color-text-icon-primary);
+  font-size: var(--type-size-body);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.35;
+  white-space: nowrap;
+`;
+
+const FactLabel = styled.dt`
+  margin: 0;
+  color: var(--color-text-icon-secondary);
+  font-size: var(--type-size-caption);
+  font-weight: var(--font-weight-regular);
+  line-height: 1.35;
+  white-space: nowrap;
+`;
+
+const Fact = styled.div`
   display: flex;
-  flex-direction: column;
-  gap: var(--space-100);
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: var(--space-025);
+  min-width: 0;
+`;
+
+const FactList = styled.dl`
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  justify-content: start;
+  align-items: start;
+  /* Line the figures up with "Attribution health", past the icon. */
+  padding-inline-start: calc(var(--space-300) + var(--space-200));
   margin: 0;
-  padding-left: var(--space-400);
-  color: var(--color-text-icon-secondary);
-  font-size: var(--type-size-caption);
-  line-height: 1.45;
+  min-width: 0;
+  column-gap: var(--space-800);
+`;
+
+const HighlightAction = styled.div`
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+`;
+
+const HighlightLead = styled.div`
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-200);
+  min-width: 0;
+`;
+
+const HighlightBody = styled.div`
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: var(--space-400);
+  row-gap: var(--space-250);
+  min-width: 0;
+  padding: var(--space-300) var(--space-400);
+
+  @container attribution-highlight (max-width: 640px) {
+    grid-template-columns: minmax(0, 1fr);
+
+    ${HighlightLead} {
+      flex-wrap: wrap;
+      row-gap: var(--space-050);
+    }
+
+    ${FactList} {
+      grid-row: 2;
+      grid-template-columns: minmax(0, 1fr);
+      justify-content: start;
+      row-gap: var(--space-200);
+    }
+
+    ${HighlightAction} {
+      grid-column: 1;
+      grid-row: 3;
+      justify-self: start;
+    }
+  }
 `;
 
 const UnattributedRow = styled(DataRow)`
@@ -252,7 +384,7 @@ function QuotaCell({ used, quota }: { used: number; quota: number }) {
   return (
     <WideDataCell>
       <QuotaStack>
-        <ShareMeter>
+        <QuotaMeter data-track-width="">
           <ProgressBar
             value={(used / quota) * 100}
             max={100}
@@ -263,10 +395,10 @@ function QuotaCell({ used, quota }: { used: number; quota: number }) {
             showValue={false}
             aria-label={`${status}, ${formatQuotaMoney(used)} of ${formatQuotaMoney(quota)} monthly quota`}
           />
-        </ShareMeter>
-        <span>
+        </QuotaMeter>
+        <QuotaAmount>
           {formatQuotaMoney(used)} / {formatQuotaMoney(quota)}
-        </span>
+        </QuotaAmount>
         <CellBadge color={badge} tone="subtle" dot={false}>
           {status}
         </CellBadge>
@@ -438,8 +570,9 @@ export function CostByBusinessGroup() {
   const costShare = total.costAll === 0 ? 0 : typeMeasure.cost / total.costAll;
   const tokenShare =
     total.byType.all.tokens === 0 ? 0 : typeMeasure.tokens / total.byType.all.tokens;
-  const coverage =
-    typeMeasure.cost === 0 ? 0 : (typeMeasure.cost - unattributed.byType[tokenType].cost) / typeMeasure.cost;
+  const unattributedCost = unattributed.byType[tokenType].cost;
+  const unattributedShare = typeMeasure.cost === 0 ? 0 : unattributedCost / typeMeasure.cost;
+  const coverage = typeMeasure.cost === 0 ? 0 : 1 - unattributedShare;
   const costDelta = periodDelta(typeMeasure.cost, typeMeasure.prior);
   const costNoun = tokenType === 'all' ? 'total cost' : `${typeLabel.toLowerCase()} cost`;
 
@@ -491,17 +624,18 @@ export function CostByBusinessGroup() {
     tokenType === 'all'
       ? ['Input tokens', 'Cached tokens', 'Output tokens', 'Requests', 'Cost']
       : [`${typeLabel} tokens`, 'Requests', `${typeLabel} cost`];
-  const tailHeaders = ['Cost per 1M tokens', 'vs previous period', 'Share of cost'];
-  const headers = [FIRST_LABEL[groupBy], ...metricHeaders, ...tailHeaders];
+  const summaryHeaders = ['Cost per 1M tokens', 'vs previous period', 'Share of cost'];
+  const headers = [FIRST_LABEL[groupBy], ...summaryHeaders];
   if (showQuota) headers.push('Monthly quota used');
+  headers.push(...metricHeaders);
 
   const cols = [
     reportCol.widePlus,
-    ...metricHeaders.map(() => reportCol.metric),
     reportCol.metric,
     reportCol.metric,
-    reportCol.wide,
+    reportCol.metric,
     ...(showQuota ? [reportCol.widePlus] : []),
+    ...metricHeaders.map(() => reportCol.metric),
   ].join(' ');
 
   function toggleUnit(unit: string) {
@@ -525,6 +659,28 @@ export function CostByBusinessGroup() {
         title="Cost by business group"
         description="Tokens and cost for each team, business unit or cost center."
         filtersPlacement="below"
+        appliedFilters={filterSettings(
+          choiceSetting(
+            'group-by',
+            'Group by',
+            groupBy,
+            () => setGroupBy('bu'),
+            GROUP_BY_OPTIONS,
+            'bu',
+          ),
+          choiceSetting(
+            'token-type',
+            'Token type',
+            tokenType,
+            () => setTokenType('all'),
+            TOKEN_TYPE_OPTIONS,
+          ),
+          dateRangeSetting(range, () => setRange({ start: '', end: '' })),
+          choiceSetting('grain', 'Grain', grain, () => setGrain(ALL), GRAIN_OPTIONS),
+          choiceSetting('business-unit', 'Business unit', businessUnit, () => setBusinessUnit(ALL), unitOptions),
+          choiceSetting('team', 'Team', team, () => setTeam(ALL), teamOptions),
+          choiceSetting('cost-center', 'Cost center', costCenter, () => setCostCenter(ALL), centerOptions),
+        )}
         filters={
           <>
             <ReportFilterDropdown
@@ -626,46 +782,57 @@ export function CostByBusinessGroup() {
           caption="all models"
         />
       </MetricGrid>
-      <Mid>
-        <ReportPanel
-          title={chartTitle}
-          note="Aug 9-10 spike: Engineering (coding agent batch) - illustrative"
-        >
-          <StackedBarChart
-            categories={DAILY_CATEGORIES}
-            series={chart.series}
-            yMin={0}
-            yMax={chart.yMax}
-            yInterval={chart.yInterval}
-            height={290}
-            formatLabel={formatBarLabel}
-            ariaLabel={`${chartTitle}, August 1 through August 11`}
-          />
-        </ReportPanel>
-        <ReportPanel title="Attribution health">
-          <HealthValue>{formatTableMoney(unattributed.byType[tokenType].cost)}</HealthValue>
-          <HealthNote>
-            {((typeMeasure.cost === 0
-              ? 0
-              : unattributed.byType[tokenType].cost / typeMeasure.cost) *
-              100
-            ).toFixed(1)}
-            % of {costNoun} has no valid owner
-          </HealthNote>
-          <HealthList>
-            <li>
-              No owner tag on the record: <strong>62%</strong>
-            </li>
-            <li>
-              Tag value not in platform tag set: <strong>38%</strong>
-            </li>
-            <li>Largest unattributed source: AWS Bedrock</li>
-          </HealthList>
-          <Button type="button" size="sm" variant="outline" onClick={reviewUnattributed}>
-            Review unattributed records
-          </Button>
-        </ReportPanel>
-      </Mid>
+      <ReportPanel
+        title={chartTitle}
+        note="Aug 9-10 spike: Engineering (coding agent batch) - illustrative"
+      >
+        <StackedBarChart
+          categories={DAILY_CATEGORIES}
+          series={chart.series}
+          yMin={0}
+          yMax={chart.yMax}
+          yInterval={chart.yInterval}
+          height={290}
+          formatLabel={formatBarLabel}
+          ariaLabel={`${chartTitle}, August 1 through August 11`}
+        />
+      </ReportPanel>
+      <HighlightCard role="region" aria-labelledby="attribution-health-title">
+        <HighlightAccent aria-hidden />
+        <HighlightBody>
+          <HighlightLead>
+            <HighlightIcon aria-hidden>
+              <TriangleAlert />
+            </HighlightIcon>
+            <HighlightLabel id="attribution-health-title">Attribution health</HighlightLabel>
+            <HighlightFigure>
+              <HighlightValue>{formatTableMoney(unattributedCost)}</HighlightValue>
+              <HighlightNote>
+                {(unattributedShare * 100).toFixed(1)}% of {costNoun} has no valid owner
+              </HighlightNote>
+            </HighlightFigure>
+          </HighlightLead>
+          <FactList>
+            <Fact>
+              <FactLabel>No owner tag on the record</FactLabel>
+              <FactValue>62%</FactValue>
+            </Fact>
+            <Fact>
+              <FactLabel>Tag not in platform tag set</FactLabel>
+              <FactValue>38%</FactValue>
+            </Fact>
+            <Fact>
+              <FactLabel>Largest unattributed source</FactLabel>
+              <FactValue>AWS Bedrock</FactValue>
+            </Fact>
+          </FactList>
+          <HighlightAction>
+            <Button type="button" size="sm" variant="outline" intent="secondary" onClick={reviewUnattributed}>
+              Review unattributed records
+            </Button>
+          </HighlightAction>
+        </HighlightBody>
+      </HighlightCard>
       <ReportPanel
         title={
           tokenType === 'all' ? TABLE_TITLE[groupBy] : `${TABLE_TITLE[groupBy]} · ${typeLabel}`
@@ -673,6 +840,7 @@ export function CostByBusinessGroup() {
       >
         <ReportTable
           aria-label="Cost by business group"
+          scroll
           $cols={cols}
           header={
             <HeaderRow>
@@ -725,6 +893,24 @@ export function CostByBusinessGroup() {
                     </IdentityText>
                   </Identity>
                 </WideDataCell>
+                <CompactDataCell>
+                  <ValueBadge>{formatPerMillion(slice.cost, slice.tokens)}</ValueBadge>
+                </CompactDataCell>
+                <CompactDataCell>
+                  <DeltaLabel delta={periodDelta(slice.cost, slice.prior)} />
+                </CompactDataCell>
+                <CompactDataCell>
+                  <ValueBadge>{share.toFixed(1)}%</ValueBadge>
+                </CompactDataCell>
+                {showQuota ? (
+                  row.quota === 'blank' ? (
+                    <WideDataCell />
+                  ) : row.quota === 'dash' ? (
+                    <WideDataCell>—</WideDataCell>
+                  ) : (
+                    <QuotaCell used={row.measure.costAll} quota={row.quota} />
+                  )
+                ) : null}
                 {tokenType === 'all' ? (
                   <>
                     <CompactDataCell>
@@ -760,45 +946,23 @@ export function CostByBusinessGroup() {
                     </CompactDataCell>
                   </>
                 )}
-                <CompactDataCell>
-                  <ValueBadge>{formatPerMillion(slice.cost, slice.tokens)}</ValueBadge>
-                </CompactDataCell>
-                <CompactDataCell>
-                  <DeltaLabel delta={periodDelta(slice.cost, slice.prior)} />
-                </CompactDataCell>
-                <CompactDataCell>
-                  <ShareLine>
-                    <ShareMeter>
-                      <ProgressBar
-                        value={share}
-                        max={100}
-                        width="thin"
-                        color="primary"
-                        label={null}
-                        showHelper={false}
-                        showValue={false}
-                        aria-label={`${share.toFixed(1)}% of cost`}
-                      />
-                    </ShareMeter>
-                    <span>{share.toFixed(1)}%</span>
-                  </ShareLine>
-                </CompactDataCell>
-                {showQuota ? (
-                  row.quota === 'blank' ? (
-                    <WideDataCell />
-                  ) : row.quota === 'dash' ? (
-                    <WideDataCell>—</WideDataCell>
-                  ) : (
-                    <QuotaCell used={row.measure.costAll} quota={row.quota} />
-                  )
-                ) : null}
               </Row>
             );
           })}
-          <DataRow selectable={false}>
+          <TotalDataRow>
             <WideDataCell>
               <IdentityName $bold>Total</IdentityName>
             </WideDataCell>
+            <CompactDataCell>
+              <ValueBadge>{formatPerMillion(typeMeasure.cost, typeMeasure.tokens)}</ValueBadge>
+            </CompactDataCell>
+            <CompactDataCell>
+              <DeltaLabel delta={costDelta} />
+            </CompactDataCell>
+            <CompactDataCell>
+              <ValueBadge>100.0%</ValueBadge>
+            </CompactDataCell>
+            {showQuota ? <WideDataCell /> : null}
             {tokenType === 'all' ? (
               <>
                 <CompactDataCell>
@@ -830,17 +994,7 @@ export function CostByBusinessGroup() {
                 </CompactDataCell>
               </>
             )}
-            <CompactDataCell>
-              <ValueBadge>{formatPerMillion(typeMeasure.cost, typeMeasure.tokens)}</ValueBadge>
-            </CompactDataCell>
-            <CompactDataCell>
-              <DeltaLabel delta={costDelta} />
-            </CompactDataCell>
-            <CompactDataCell>
-              <ValueBadge>100.0%</ValueBadge>
-            </CompactDataCell>
-            {showQuota ? <WideDataCell /> : null}
-          </DataRow>
+          </TotalDataRow>
         </ReportTable>
       </ReportPanel>
     </>

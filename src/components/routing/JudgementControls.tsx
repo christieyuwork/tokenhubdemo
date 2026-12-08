@@ -66,7 +66,7 @@ const Field = styled.div`
     max-width: 100%;
   }
 
-  /* Equal-width triggers; long labels truncate with ellipsis. */
+  /* Equal-width triggers. Long labels wrap inside the control. */
   & [role='combobox'] {
     box-sizing: border-box;
     align-items: center;
@@ -75,19 +75,23 @@ const Field = styled.div`
     width: 100%;
     min-width: 0;
     min-height: var(--space-700);
-    height: var(--space-700);
+    height: auto;
+    padding-block: var(--space-050);
     padding-inline: var(--space-100) var(--space-075);
-    overflow: hidden;
+    overflow: visible;
     text-align: left;
+    white-space: normal;
   }
 
   & [role='combobox'] > span:first-child {
     flex: 1 1 auto;
     min-width: 0;
-    overflow: hidden;
+    height: auto;
+    overflow: visible;
     text-align: left;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    text-overflow: unset;
+    white-space: normal;
+    overflow-wrap: break-word;
     font-size: var(--type-size-helper);
     line-height: 1.3;
   }

@@ -9,9 +9,13 @@ import {
   RECENT_DECISIONS,
 } from '../data/routingDemo';
 import {
+  choiceSetting,
+  dateRangeSetting,
+  filterSettings,
   ReportFilterDropdown,
   ReportHeader,
   ReportPanel,
+  textSetting,
 } from './ReportPage';
 
 const ALL = 'all';
@@ -151,6 +155,8 @@ export function RoutingDecisions({ focusDecisionId = null }: RoutingDecisionsPro
       const policyName = getPolicy(row.policyId).name;
       const matchesQuery =
         normalized.length === 0 ||
+        row.traceId.toLowerCase().includes(normalized) ||
+        row.prompt.toLowerCase().includes(normalized) ||
         row.workload.toLowerCase().includes(normalized) ||
         row.selectedModel.toLowerCase().includes(normalized) ||
         row.routingReason.toLowerCase().includes(normalized) ||
@@ -191,13 +197,33 @@ export function RoutingDecisions({ focusDecisionId = null }: RoutingDecisionsPro
         title="Routing decisions"
         description="Search and filter past routing decisions. Expand a row for the decision tree."
         filtersPlacement="below"
+        appliedFilters={filterSettings(
+          textSetting('search', 'Search', query, () => setQuery('')),
+          choiceSetting('policy', 'Policy', policyFilter, () => setPolicyFilter(ALL), policyOptions),
+          choiceSetting(
+            'workload',
+            'Workload',
+            workloadFilter,
+            () => setWorkloadFilter(ALL),
+            workloadOptions,
+          ),
+          choiceSetting('model', 'Model', modelFilter, () => setModelFilter(ALL), modelOptions),
+          choiceSetting(
+            'hosting',
+            'Hosting',
+            hostingFilter,
+            () => setHostingFilter(ALL),
+            hostingOptions,
+          ),
+          choiceSetting('status', 'Status', statusFilter, () => setStatusFilter(ALL), statusOptions),
+          dateRangeSetting(range, () => setRange({ start: '', end: '' })),
+        )}
         filters={
           <>
             <SearchField>
               <TextInput
-                size="sm"
                 label="Search"
-                placeholder="Workload, model, reason, policy…"
+                placeholder="Trace, workload, model, reason, policy…"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 startIcon={<Search size={16} aria-hidden />}

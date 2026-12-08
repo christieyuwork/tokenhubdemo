@@ -38,6 +38,8 @@ import {
   CompactDataCell,
   HeaderActionButton,
   MetricGrid,
+  choiceSetting,
+  filterSettings,
   ReportFilterDropdown,
   ReportHeader,
   ReportPanel,
@@ -498,6 +500,9 @@ export function IntelligentRouting({
       <ReportHeader
         title="Intelligent routing"
         description="Filter by policy to scope health below. Manage constraints in Routing policies, or Test a Prompt to see how a request is evaluated."
+        appliedFilters={filterSettings(
+          choiceSetting('policy', 'Policy', policyFilter, () => setPolicyFilter(ALL), policyOptions),
+        )}
         filters={
           <ReportFilterDropdown
             label="Policy"

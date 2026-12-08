@@ -99,11 +99,10 @@ const SessionRow = styled.button<{ $active?: boolean }>`
   gap: var(--space-075);
   box-sizing: border-box;
   width: 100%;
-  height: var(--space-700);
+  height: auto;
   min-height: var(--space-700);
-  max-height: var(--space-700);
   margin: 0;
-  padding: 0 var(--space-100);
+  padding: var(--space-050) var(--space-100);
   border: none;
   border-radius: var(--radius-150);
   background: ${({ $active }) =>
@@ -112,7 +111,6 @@ const SessionRow = styled.button<{ $active?: boolean }>`
   font: inherit;
   text-align: left;
   cursor: pointer;
-  overflow: hidden;
 
   &:hover {
     background: ${({ $active }) =>
@@ -143,9 +141,7 @@ const SessionIcon = styled.span`
 const SessionLabel = styled.span`
   flex: 1 1 auto;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
   font-size: var(--type-size-helper);
   font-weight: var(--font-weight-medium);
   line-height: 1.35;

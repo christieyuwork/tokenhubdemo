@@ -10,4 +10,14 @@ export const ChartScroll = styled.div`
   max-width: 100%;
   min-width: 0;
   overflow-x: auto;
+
+  /* Full-screen panels drop chart floors so the plot fits the frame. */
+  [data-surface='fit'] & {
+    overflow-x: hidden;
+  }
+
+  [data-surface='fit'] & > *,
+  [data-surface='fit'] & * {
+    min-width: 0 !important;
+  }
 `;

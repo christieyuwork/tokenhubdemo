@@ -40,7 +40,6 @@ import {
   DrawerSectionTitle,
   DrawerValue,
 } from '../components/config/ConfigDetailDrawer';
-import { RowActionsMenu } from '../components/config/RowActionsMenu';
 import { configStatusBadgeColor } from '../components/config/statusBadges';
 import { SortHeader, type SortDir } from '../components/config/SortHeader';
 import {
@@ -52,7 +51,9 @@ import {
 } from '../components/config/ConfigPageChrome';
 import {
   CellBadge,
+  choiceSetting,
   CompactDataCell,
+  filterSettings,
   MetricCard,
   MetricGrid,
   ReportFilterDropdown,
@@ -302,6 +303,16 @@ export function Quotas({ onNavigate }: QuotasProps) {
             Create quota
           </HeaderActionButton>
         }
+        appliedFilters={filterSettings(
+          choiceSetting('provider', 'Provider', provider, () => setProvider(ALL)),
+          choiceSetting('model', 'Model', model, () => setModel(ALL), [
+            { value: ALL, label: 'All' },
+            ...MODELS.map((item) => ({ value: item.id, label: item.displayName })),
+          ]),
+          choiceSetting('period', 'Period', period, () => setPeriod(ALL)),
+          choiceSetting('limit-type', 'Limit type', limitType, () => setLimitType(ALL)),
+          choiceSetting('status', 'Status', status, () => setStatus(ALL)),
+        )}
         filters={
           <>
             <ReportFilterDropdown
@@ -396,7 +407,6 @@ export function Quotas({ onNavigate }: QuotasProps) {
             reportCol.compact,
             reportCol.compact,
             reportCol.compact,
-            reportCol.icon,
           ].join(' ')}
           header={
             <HeaderRow>
@@ -409,7 +419,6 @@ export function Quotas({ onNavigate }: QuotasProps) {
               <SortHeader label="Usage" columnKey="usage" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
               <SortHeader label="Resets" columnKey="resets" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
               <SortHeader label="Status" columnKey="status" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
-              <HeaderCell>Actions</HeaderCell>
             </HeaderRow>
           }
         >
@@ -444,20 +453,6 @@ export function Quotas({ onNavigate }: QuotasProps) {
                   <CellBadge color={configStatusBadgeColor(row.status)} tone="subtle" dot={false}>
                     {row.status}
                   </CellBadge>
-                </CompactDataCell>
-                <CompactDataCell>
-                  <RowActionsMenu
-                    label={`Actions for ${row.name}`}
-                    actions={[
-                      { id: 'view', label: 'View details', onSelect: () => setSelectedId(row.id) },
-                      { id: 'edit', label: 'Edit quota', onSelect: () => openEdit(row) },
-                      {
-                        id: 'alert',
-                        label: row.alertRuleId ? 'View alert rule' : 'Create alert rule',
-                        onSelect: () => onNavigate?.('alert-rules'),
-                      },
-                    ]}
-                  />
                 </CompactDataCell>
               </DataRow>
             );

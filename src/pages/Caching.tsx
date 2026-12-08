@@ -13,6 +13,9 @@ import {
   BadgeGroup,
   CellBadge,
   CompactDataCell,
+  choiceSetting,
+  dateRangeSetting,
+  filterSettings,
   MetricCard,
   MetricGrid,
   ReportHeader,
@@ -195,6 +198,16 @@ export function Caching() {
       <ReportHeader
         title="Caching"
         description="Repeated prompt text that owned models reuse instead of processing again."
+        appliedFilters={filterSettings(
+          dateRangeSetting(range, () => setRange({ start: '', end: '' })),
+          choiceSetting(
+            'deployment',
+            'Deployment',
+            deployment,
+            () => setDeployment(ALL),
+            DEPLOYMENT_OPTIONS,
+          ),
+        )}
         filters={
           <>
             <DateInput

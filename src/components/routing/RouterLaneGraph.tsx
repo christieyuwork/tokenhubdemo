@@ -1,6 +1,8 @@
 import {
   useEffect,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
@@ -218,6 +220,7 @@ const Svg = styled.svg`
   max-height: 100%;
   margin-inline: 0;
   overflow: visible;
+  font-family: inherit;
 `;
 
 const ChartFooter = styled.div`
@@ -243,16 +246,23 @@ const Legend = styled.ul`
   list-style: none;
 `;
 
+/*
+  The diagram scales with its frame, which would enlarge this type past the
+  Route header. --lane-type-scale cancels that growth so these stay at the
+  header's size and never larger.
+*/
 const StageLabel = styled.text`
   fill: var(--color-text-icon-primary);
-  font-size: var(--type-size-helper);
-  font-weight: 700;
+  font-size: calc(var(--type-size-helper) * var(--lane-type-scale, 1));
+  font-weight: var(--font-weight-bold);
+  font-family: inherit;
 `;
 
 const StageCaption = styled.text`
   fill: var(--color-text-icon-secondary);
-  font-size: var(--type-size-caption);
-  font-weight: 500;
+  font-size: calc(var(--type-size-caption) * var(--lane-type-scale, 1));
+  font-weight: var(--font-weight-medium);
+  font-family: inherit;
 `;
 
 const RequestHit = styled.g<{ $pulse?: boolean; $active?: boolean }>`
@@ -306,14 +316,16 @@ const BlockNote = styled.text`
 const CardTitle = styled.text<{ $muted?: boolean; $fill: string }>`
   fill: ${({ $muted, $fill }) =>
     $muted ? 'var(--color-text-icon-placeholder)' : $fill};
-  font-size: var(--type-size-helper);
-  font-weight: 700;
+  font-size: calc(var(--type-size-helper) * var(--lane-type-scale, 1));
+  font-weight: var(--font-weight-bold);
+  font-family: inherit;
 `;
 
 const CardMeta = styled.text`
   fill: var(--color-text-icon-secondary);
-  font-size: var(--type-size-caption);
-  font-weight: 500;
+  font-size: calc(var(--type-size-caption) * var(--lane-type-scale, 1));
+  font-weight: var(--font-weight-medium);
+  font-family: inherit;
 `;
 
 const CardStatus = styled.text<{ $tone: 'routed' | 'blocked' | 'idle' }>`
@@ -323,8 +335,9 @@ const CardStatus = styled.text<{ $tone: 'routed' | 'blocked' | 'idle' }>`
       : $tone === 'blocked'
         ? 'var(--color-error-error)'
         : 'var(--color-text-icon-placeholder)'};
-  font-size: var(--type-size-caption);
-  font-weight: 700;
+  font-size: calc(var(--type-size-caption) * var(--lane-type-scale, 1));
+  font-weight: var(--font-weight-medium);
+  font-family: inherit;
 `;
 
 const NodeGroup = styled.g`
@@ -747,6 +760,8 @@ export function RouterLaneGraph({
   prompt,
 }: RouterLaneGraphProps) {
   const idle = !evaluation;
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [typeScale, setTypeScale] = useState(1);
   const [hovered, setHovered] = useState<ActiveNode | null>(null);
   const [pinned, setPinned] = useState<ActiveNode | null>(null);
   const [requestHovered, setRequestHovered] = useState(false);
@@ -784,6 +799,22 @@ export function RouterLaneGraph({
       }).length
     : 0;
   const promptText = evaluation?.prompt?.trim() || prompt?.trim() || '';
+
+  useLayoutEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const measure = () => {
+      const width = svg.getBoundingClientRect().width;
+      if (width <= 0) return;
+      const grown = width / VIEW_W;
+      const next = grown > 1 ? 1 / grown : 1;
+      setTypeScale((current) => (Math.abs(current - next) < 0.01 ? current : next));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, []);
 
   const settled = idle || revealColumn >= SETTLED_COLUMN;
   const revealing = !idle && !settled;
@@ -941,8 +972,10 @@ export function RouterLaneGraph({
 
       <Graph>
         <Svg
+          ref={svgRef}
           viewBox={`0 0 ${VIEW_W} ${viewH}`}
           preserveAspectRatio="xMidYMid meet"
+          style={{ ['--lane-type-scale' as string]: typeScale }}
           role="img"
           aria-label={
             idle

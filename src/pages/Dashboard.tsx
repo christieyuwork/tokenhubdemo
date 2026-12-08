@@ -34,7 +34,14 @@ import {
   portfolioStartingTotal,
   superAgent,
 } from '../data/scenarioEconomics';
-import { CellBadge, CompactTableShell, ReportTable, ValueBadge, reportCol } from './ReportPage';
+import {
+  CellBadge,
+  CompactTableShell,
+  ReportPanel,
+  ReportTable,
+  ValueBadge,
+  reportCol,
+} from './ReportPage';
 
 export interface DashboardProps {
   onNavigate?: (section: string) => void;
@@ -338,44 +345,6 @@ const MetricCaption = styled.div`
   line-height: 1.35;
 `;
 
-const Panel = styled(Card)`
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-`;
-
-const PanelInner = styled.div`
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-200);
-  padding: var(--space-400);
-`;
-
-const PanelHeader = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-300);
-  min-width: 0;
-`;
-
-const PanelTitle = styled.h2`
-  margin: 0;
-  color: var(--color-text-icon-primary);
-  font-size: var(--type-size-subtitle);
-  font-weight: var(--font-weight-bold);
-  line-height: 1.35;
-`;
-
-const PanelNote = styled.p`
-  margin: 0;
-  color: var(--color-text-icon-secondary);
-  font-size: var(--type-size-caption);
-  font-weight: var(--font-weight-regular);
-  line-height: 1.35;
-`;
-
 const SortableHeaderCell = styled(HeaderCell)`
   cursor: pointer;
 
@@ -503,14 +472,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
           ))}
         </MetricGrid>
 
-        <Panel role="region" aria-label="Daily spend">
-          <PanelInner>
-            <PanelHeader>
-              <div>
-                <PanelTitle>Daily spend</PanelTitle>
-                <PanelNote>Month to date · $ thousands</PanelNote>
-              </div>
-            </PanelHeader>
+        <ReportPanel title="Daily spend" note="Month to date · $ thousands">
             <DailyBarChart
               categories={CATEGORIES}
               values={DAILY_SPEND}
@@ -521,29 +483,23 @@ export function Dashboard({ onNavigate }: DashboardProps) {
               height={220}
               ariaLabel="Daily spend in thousands of dollars, August 1 through August 11"
             />
-          </PanelInner>
-        </Panel>
+        </ReportPanel>
 
-        <Panel role="region" aria-label="Workload cost and share">
-          <PanelInner>
-            <PanelHeader>
-              <div>
-                <PanelTitle>Workload cost and share</PanelTitle>
-                <PanelNote>
-                  Starting vs optimized monthly cost · Quality inspection, Super agent, Claims,
-                  Coding
-                </PanelNote>
-              </div>
-              <Button
-                size="sm"
-                intent="secondary"
-                variant="outline"
-                endIcon={<ArrowRight aria-hidden />}
-                onClick={go('cost-by-model')}
-              >
-                Cost by model
-              </Button>
-            </PanelHeader>
+        <ReportPanel
+          title="Workload cost and share"
+          note="Starting vs optimized monthly cost · Quality inspection, Super agent, Claims, Coding"
+          actions={
+            <Button
+              size="sm"
+              intent="secondary"
+              variant="outline"
+              endIcon={<ArrowRight aria-hidden />}
+              onClick={go('cost-by-model')}
+            >
+              Cost by model
+            </Button>
+          }
+        >
             <CompactTableShell>
               <ReportTable
                 aria-label="Workload cost and share"
@@ -624,8 +580,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                 ))}
               </ReportTable>
             </CompactTableShell>
-          </PanelInner>
-        </Panel>
+        </ReportPanel>
 
         <DashboardLabStrip
           onWhatIf={go('what-if')}

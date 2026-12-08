@@ -3,7 +3,6 @@ import {
   Button,
   DataRow,
   Dropdown,
-  HeaderCell,
   HeaderRow,
   Modal,
   ModalContent,
@@ -36,7 +35,6 @@ import {
   DrawerSectionTitle,
   DrawerValue,
 } from '../components/config/ConfigDetailDrawer';
-import { RowActionsMenu } from '../components/config/RowActionsMenu';
 import { configStatusBadgeColor } from '../components/config/statusBadges';
 import { SortHeader, type SortDir } from '../components/config/SortHeader';
 import { modelBadgeColor } from '../data/modelColors';
@@ -49,7 +47,9 @@ import {
 } from '../components/config/ConfigPageChrome';
 import {
   CellBadge,
+  choiceSetting,
   CompactDataCell,
+  filterSettings,
   MetricCard,
   MetricGrid,
   ReportFilterDropdown,
@@ -315,6 +315,22 @@ export function PricingAndRates() {
             Add rate
           </HeaderActionButton>
         }
+        appliedFilters={filterSettings(
+          choiceSetting('provider', 'Provider', provider, () => setProvider(ALL)),
+          choiceSetting('model', 'Model', model, () => setModel(ALL), [
+            { value: ALL, label: 'All' },
+            ...MODELS.map((item) => ({ value: item.id, label: item.displayName })),
+          ]),
+          choiceSetting('token-class', 'Token class', tokenClass, () => setTokenClass(ALL), [
+            { value: ALL, label: 'All' },
+            ...TOKEN_CLASS_OPTIONS,
+          ]),
+          choiceSetting('price-type', 'Price type', priceType, () => setPriceType(ALL), [
+            { value: ALL, label: 'All' },
+            ...PRICE_TYPE_OPTIONS,
+          ]),
+          choiceSetting('effective-date', 'Effective date', effectiveDate, () => setEffectiveDate(ALL)),
+        )}
         filters={
           <>
             <ReportFilterDropdown
@@ -391,7 +407,6 @@ export function PricingAndRates() {
             reportCol.compact,
             reportCol.compact,
             reportCol.compact,
-            reportCol.icon,
           ].join(' ')}
           header={
             <HeaderRow>
@@ -403,7 +418,6 @@ export function PricingAndRates() {
               <SortHeader label="Effective date" columnKey="effectiveDate" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
               <SortHeader label="Status" columnKey="status" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
               <SortHeader label="Last updated" columnKey="lastUpdated" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
-              <HeaderCell>Actions</HeaderCell>
             </HeaderRow>
           }
         >
@@ -444,15 +458,6 @@ export function PricingAndRates() {
                   </CellBadge>
                 </CompactDataCell>
                 <CompactDataCell>{row.lastUpdated}</CompactDataCell>
-                <CompactDataCell>
-                  <RowActionsMenu
-                    label={`Actions for ${modelName} ${row.tokenClass}`}
-                    actions={[
-                      { id: 'view', label: 'View history', onSelect: () => setSelectedId(row.id) },
-                      { id: 'edit', label: 'Edit rate', onSelect: () => openEdit(row) },
-                    ]}
-                  />
-                </CompactDataCell>
               </DataRow>
             );
           })}

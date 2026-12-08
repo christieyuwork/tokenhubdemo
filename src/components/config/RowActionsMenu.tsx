@@ -66,7 +66,7 @@ export function RowActionsMenu({ label, actions }: RowActionsMenuProps) {
       />
       {open ? (
         <MenuPanel id={menuId} role="presentation">
-          <MenuContainer role="menu" aria-label={label} width={200}>
+          <MenuContainer role="menu" aria-label={label} width={280}>
             {actions.map((action) => (
               <MenuItem
                 key={action.id}

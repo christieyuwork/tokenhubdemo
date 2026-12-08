@@ -144,6 +144,8 @@ export interface TestRequest {
 
 export interface RoutingDecisionRecord {
   id: string;
+  traceId: string;
+  prompt: string;
   timestamp: string;
   workload: string;
   policyId: PolicyId;
@@ -1207,9 +1209,9 @@ export function applyPrioritiesToEvaluation(
   );
 }
 
-/** Sample prompt for inspecting a historical decision row. */
+/** Request text stored on a historical decision row. */
 export function promptForDecision(row: RoutingDecisionRecord): string {
-  return samplePromptForPolicy(row.policyId);
+  return row.prompt;
 }
 
 /**
@@ -1357,6 +1359,8 @@ export function formatRouteEconomics(route: PreviousRoute | OptimizedRoute): str
 export const RECENT_DECISIONS: RoutingDecisionRecord[] = [
   {
     id: 'rd-1',
+    traceId: 'CLM-48219',
+    prompt: 'Analyze claim CLM-48219 for ada@lovelace.com and recommend next action.',
     timestamp: 'Nov 18, 10:05',
     workload: 'Claims processing',
     policyId: 'protected-data',
@@ -1369,6 +1373,8 @@ export const RECENT_DECISIONS: RoutingDecisionRecord[] = [
   },
   {
     id: 'rd-2',
+    traceId: 'CH-48213',
+    prompt: 'Classify this routine quality-inspection result.',
     timestamp: 'Nov 18, 09:14',
     workload: 'Quality inspection',
     policyId: 'brightsky-quality',
@@ -1381,6 +1387,8 @@ export const RECENT_DECISIONS: RoutingDecisionRecord[] = [
   },
   {
     id: 'rd-3',
+    traceId: 'CH-48214',
+    prompt: 'Flag surface scratch severity on line B-12.',
     timestamp: 'Nov 18, 09:02',
     workload: 'Quality inspection',
     policyId: 'brightsky-quality',
@@ -1393,6 +1401,8 @@ export const RECENT_DECISIONS: RoutingDecisionRecord[] = [
   },
   {
     id: 'rd-4',
+    traceId: 'CLM-48204',
+    prompt: 'Analyze claim CLM-48204 for grace@hopper.com and recommend next action.',
     timestamp: 'Nov 17, 16:22',
     workload: 'Claims processing',
     policyId: 'protected-data',
@@ -1405,6 +1415,8 @@ export const RECENT_DECISIONS: RoutingDecisionRecord[] = [
   },
   {
     id: 'rd-5',
+    traceId: 'CH-48222',
+    prompt: 'Lookup defect code for SKU-8841.',
     timestamp: 'Nov 17, 14:48',
     workload: 'Quality inspection',
     policyId: 'brightsky-quality',
@@ -1417,6 +1429,8 @@ export const RECENT_DECISIONS: RoutingDecisionRecord[] = [
   },
   {
     id: 'rd-6',
+    traceId: 'CR-10031',
+    prompt: 'Summarize yesterday’s line B defect notices.',
     timestamp: 'Nov 17, 11:05',
     workload: 'Quality inspection',
     policyId: 'brightsky-quality',
@@ -1429,6 +1443,8 @@ export const RECENT_DECISIONS: RoutingDecisionRecord[] = [
   },
   {
     id: 'rd-7',
+    traceId: 'CLM-48221',
+    prompt: 'Analyze claim CLM-48221 for ada@lovelace.com and recommend next action.',
     timestamp: 'Nov 16, 15:40',
     workload: 'Claims processing',
     policyId: 'protected-data',
@@ -1441,6 +1457,9 @@ export const RECENT_DECISIONS: RoutingDecisionRecord[] = [
   },
   {
     id: 'rd-8',
+    traceId: 'CH-48188',
+    prompt:
+      'Summarize why this non-sensitive inspection failed three times and recommend next engineering steps.',
     timestamp: 'Nov 16, 13:22',
     workload: 'Quality inspection',
     policyId: 'dev-staging',
@@ -1453,6 +1472,8 @@ export const RECENT_DECISIONS: RoutingDecisionRecord[] = [
   },
   {
     id: 'rd-9',
+    traceId: 'CH-48219',
+    prompt: 'Analyze complex factory-quality issue with customer lot data.',
     timestamp: 'Nov 15, 18:01',
     workload: 'Quality inspection',
     policyId: 'brightsky-quality',
@@ -1465,6 +1486,8 @@ export const RECENT_DECISIONS: RoutingDecisionRecord[] = [
   },
   {
     id: 'rd-10',
+    traceId: 'CLM-48190',
+    prompt: 'Analyze claim CLM-48190 for ada@lovelace.com and recommend next action.',
     timestamp: 'Nov 15, 09:33',
     workload: 'Claims processing',
     policyId: 'protected-data',
@@ -1477,6 +1500,8 @@ export const RECENT_DECISIONS: RoutingDecisionRecord[] = [
   },
   {
     id: 'rd-11',
+    traceId: 'CH-48192',
+    prompt: 'Classify a routine quality-inspection result across production lines.',
     timestamp: 'Nov 14, 16:12',
     workload: 'Quality inspection',
     policyId: 'dev-staging',

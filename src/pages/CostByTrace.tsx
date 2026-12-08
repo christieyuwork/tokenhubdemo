@@ -16,11 +16,15 @@ import {
   CellBadge,
   ExpandableRowGroup,
   ExpandDetailPanel,
+  choiceSetting,
+  dateRangeSetting,
+  filterSettings,
   MetricCard,
   MetricGrid,
   ReportHeader,
   ReportPanel,
   ReportTable,
+  TotalDataRow,
   ValueBadge,
   reportCol,
   ReportFilterDropdown,
@@ -283,11 +287,10 @@ const SearchField = styled.div`
 
 const ExpandTitle = styled.div`
   display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: baseline;
   gap: var(--space-200);
   min-width: 0;
-  overflow: hidden;
 `;
 
 const TraceIdLabel = styled.span`
@@ -304,9 +307,7 @@ const PromptLabel = styled.span`
   font-weight: var(--font-weight-regular);
   line-height: 1.35;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
 `;
 
 const TotalLabel = styled.span`
@@ -471,6 +472,12 @@ export function CostByTrace() {
       <ReportHeader
         title="Cost by trace"
         description="Every quality-inspection request, opened step by step with model and cost."
+        appliedFilters={filterSettings(
+          dateRangeSetting(range, () => setRange({ start: '', end: '' })),
+          choiceSetting('grain', 'Grain', grain, () => setGrain(ALL), GRAIN_OPTIONS),
+          choiceSetting('provider', 'Provider', provider, () => setProvider(ALL), PROVIDER_OPTIONS),
+          choiceSetting('model', 'Model', model, () => setModel(ALL), MODEL_OPTIONS),
+        )}
         filters={
           <>
             <DateInput
@@ -683,7 +690,7 @@ export function CostByTrace() {
                           </DataRow>
                         );
                       })}
-                      <DataRow selectable={false} stripe="inverse" selected>
+                      <TotalDataRow>
                         <DataCell>
                           <TotalLabel>Total</TotalLabel>
                         </DataCell>
@@ -701,7 +708,7 @@ export function CostByTrace() {
                         <DataCell>
                           <StepValue>{formatCost(stepTotals.cost)}</StepValue>
                         </DataCell>
-                      </DataRow>
+                      </TotalDataRow>
                     </ReportTable>
                   </ExpandDetailPanel>
                 ) : null}

@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Button, DataRow, HeaderCell, HeaderRow, IconButton } from '@cake-admin/cakeand';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, Copy } from 'lucide-react';
 import styled from 'styled-components';
 import { modelBadgeColor } from '../../data/modelColors';
 import { formatCostPerUnit } from '../../data/scenarioEconomics';
 import {
   evaluationForDecision,
   getPolicy,
+  promptForDecision,
   type RoutingDecisionRecord,
 } from '../../data/routingDemo';
 import {
@@ -29,6 +30,31 @@ const ExpandTitle = styled.div`
   justify-content: space-between;
   gap: var(--space-150) var(--space-300);
   min-width: 0;
+`;
+
+const TraceRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-200);
+  min-width: 0;
+`;
+
+const TraceIdLabel = styled.span`
+  color: var(--color-text-icon-primary);
+  font-size: var(--type-size-body);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.35;
+  white-space: nowrap;
+`;
+
+const PromptLabel = styled.span`
+  color: var(--color-text-icon-secondary);
+  font-size: var(--type-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: 1.35;
+  min-width: 0;
+  overflow-wrap: break-word;
 `;
 
 const StoryCopy = styled.p`
@@ -116,6 +142,14 @@ export function RecentDecisionsTable({
     setExpandedId((current) => (current === id ? null : id));
   }
 
+  async function copyTrace(traceId: string, prompt: string) {
+    try {
+      await navigator.clipboard.writeText(`${traceId} "${prompt}"`);
+    } catch {
+      // Demo shell — clipboard may be unavailable.
+    }
+  }
+
   /* Status uses metric so “Completed” fits; expand track keeps a clear gap after it. */
   const expandCol =
     'minmax(calc(var(--space-700) + var(--space-200)), calc(var(--space-700) + var(--space-200)))';
@@ -169,6 +203,7 @@ export function RecentDecisionsTable({
         {rows.map((row, index) => {
           const expanded = expandedId === row.id;
           const policyName = getPolicy(row.policyId).name;
+          const prompt = promptForDecision(row);
           const stripe = index % 2 === 0 ? 'default' : 'inverse';
           return (
             <ExpandableRowGroup key={row.id} $expanded={expanded}>
@@ -254,6 +289,19 @@ export function RecentDecisionsTable({
               </DataRow>
               {expanded ? (
                 <ExpandDetailPanel $compact={compact}>
+                  {compact ? null : (
+                    <TraceRow>
+                      <TraceIdLabel>{row.traceId}</TraceIdLabel>
+                      <PromptLabel>“{prompt}”</PromptLabel>
+                      <IconButton
+                        size="xs"
+                        variant="tonal"
+                        label={`Copy ${row.traceId} prompt`}
+                        icon={<Copy />}
+                        onClick={() => void copyTrace(row.traceId, prompt)}
+                      />
+                    </TraceRow>
+                  )}
                   <ExpandTitle>
                     <StoryCopy>
                       {row.workload} under {policyName} routed to {row.selectedModel}.

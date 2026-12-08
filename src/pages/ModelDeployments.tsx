@@ -39,7 +39,6 @@ import {
   PercentBarFill,
   PercentBarTrack,
 } from '../components/config/ConfigDetailDrawer';
-import { RowActionsMenu } from '../components/config/RowActionsMenu';
 import { configStatusBadgeColor } from '../components/config/statusBadges';
 import { SortHeader, type SortDir } from '../components/config/SortHeader';
 import { modelBadgeColor } from '../data/modelColors';
@@ -54,7 +53,9 @@ import {
 } from '../components/config/ConfigPageChrome';
 import {
   CellBadge,
+  choiceSetting,
   CompactDataCell,
+  filterSettings,
   MetricCard,
   MetricGrid,
   ReportFilterDropdown,
@@ -268,6 +269,15 @@ export function ModelDeployments() {
             Create deployment
           </HeaderActionButton>
         }
+        appliedFilters={filterSettings(
+          choiceSetting('environment', 'Environment', environment, () => setEnvironment(ALL)),
+          choiceSetting('model', 'Model', model, () => setModel(ALL), [
+            { value: ALL, label: 'All' },
+            ...MODELS.map((item) => ({ value: item.id, label: item.displayName })),
+          ]),
+          choiceSetting('health', 'Health', health, () => setHealth(ALL)),
+          choiceSetting('hosting', 'Hosting', hosting, () => setHosting(ALL)),
+        )}
         filters={
           <>
             <ReportFilterDropdown
@@ -347,7 +357,6 @@ export function ModelDeployments() {
             reportCol.metric,
             reportCol.compact,
             reportCol.compact,
-            reportCol.icon,
           ].join(' ')}
           header={
             <HeaderRow>
@@ -361,7 +370,6 @@ export function ModelDeployments() {
               <SortHeader label="Requests per minute" columnKey="rpm" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
               <SortHeader label="P95 latency" columnKey="p95" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
               <SortHeader label="Health" columnKey="health" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
-              <HeaderCell>Actions</HeaderCell>
             </HeaderRow>
           }
         >
@@ -403,20 +411,6 @@ export function ModelDeployments() {
                 <CellBadge color={configStatusBadgeColor(row.health)} tone="subtle" dot={false}>
                   {row.health}
                 </CellBadge>
-              </CompactDataCell>
-              <CompactDataCell>
-                <RowActionsMenu
-                  label={`Actions for ${row.name}`}
-                  actions={[
-                    { id: 'view', label: 'Inspect health', onSelect: () => setSelectedId(row.id) },
-                    {
-                      id: 'restart',
-                      label: 'Simulate restart',
-                      disabled: restartingId === row.id,
-                      onSelect: () => simulateRestart(row.id),
-                    },
-                  ]}
-                />
               </CompactDataCell>
             </DataRow>
           ))}

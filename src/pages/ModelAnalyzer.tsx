@@ -15,6 +15,9 @@ import { modelBadgeColor, modelChartColors } from '../data/modelColors';
 import { INVENTORY_ASSUMPTIONS, brightsky } from '../data/scenarioEconomics';
 import {
   CellBadge,
+  choiceSetting,
+  dateRangeSetting,
+  filterSettings,
   MetricCard,
   MetricGrid,
   ReportHeader,
@@ -211,6 +214,17 @@ export function ModelAnalyzer() {
       <ReportHeader
         title="Model analyzer"
         description="Model prices side by side, and what a switch would cost."
+        appliedFilters={filterSettings(
+          dateRangeSetting(range, () => setRange({ start: '', end: '' })),
+          choiceSetting(
+            'model',
+            'Model',
+            modelId,
+            () => setModelId(MODELS[0].id),
+            MODEL_OPTIONS,
+            MODELS[0].id,
+          ),
+        )}
         filters={
           <>
             <DateInput

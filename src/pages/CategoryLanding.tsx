@@ -327,7 +327,7 @@ const CATEGORIES: Record<CategoryId, CategoryDef> = {
     ],
     spotlight: {
       title: 'Operate the fleet',
-      body: 'Monitor models, infrastructure, and capacity without leaving TokenOps Center.',
+      body: 'Monitor models, infrastructure, and capacity without leaving Lenovo TokenOps.',
       ctaLabel: 'Model registry',
       ctaTarget: 'model-registry',
     },
@@ -393,7 +393,7 @@ const CATEGORIES: Record<CategoryId, CategoryDef> = {
   administration: {
     id: 'administration',
     title: 'Administration',
-    subtitle: 'Connect providers, manage keys, and enforce quotas across TokenOps Center.',
+    subtitle: 'Connect providers, manage keys, and enforce quotas across Lenovo TokenOps.',
     primaryCta: { label: 'Connections', target: 'connections' },
     metrics: [
       {

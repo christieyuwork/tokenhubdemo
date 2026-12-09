@@ -831,7 +831,7 @@ export function Home({ onNavigate }: HomeProps) {
     <PageScroll>
       <Page>
         <Grid>
-          <HeroPanel role="region" aria-label="TokenOps Center overview">
+          <HeroPanel role="region" aria-label="Lenovo TokenOps overview">
             <HeroMedia>
               <HeroImage src={heroImg} alt="" />
               <HeroScrim />
@@ -982,7 +982,7 @@ export function Home({ onNavigate }: HomeProps) {
                 </LeadIcon>
                 <RoutingTitle>Intelligent routing</RoutingTitle>
                 <RoutingBody>
-                  TokenOps Center orchestrates workloads across your AI ecosystem, automatically
+                  Lenovo TokenOps orchestrates workloads across your AI ecosystem, automatically
                   selecting the best combination of model, provider, and infrastructure for
                   every request.
                 </RoutingBody>

@@ -1,9 +1,9 @@
 /**
- * Brightsky Airlines · sample data for TokenOps configuration pages.
+ * Sample data for TokenOps configuration pages.
  * Deterministic, fictional, and cross-linked by shared IDs.
  */
 
-export const SAMPLE_DATA_NOTE = 'Brightsky Airlines · sample data';
+export const SAMPLE_DATA_NOTE = 'Sample data';
 
 export type ProviderDisplay = 'Provider A' | 'Provider B' | 'Self-hosted (AIC)';
 
@@ -214,7 +214,7 @@ export const WORKSPACES: Workspace[] = [
 export const CONNECTIONS: Connection[] = [
   {
     id: 'conn-foundry',
-    name: 'Brightsky Foundry',
+    name: 'Foundry',
     integration: 'Microsoft Foundry',
     purpose: 'Usage and cost ingestion',
     status: 'Enabled',
@@ -233,7 +233,7 @@ export const CONNECTIONS: Connection[] = [
   },
   {
     id: 'conn-bedrock',
-    name: 'Brightsky Bedrock',
+    name: 'Bedrock',
     integration: 'AWS Bedrock',
     purpose: 'Usage and cost ingestion',
     status: 'Enabled',
@@ -492,7 +492,7 @@ export const RATES: RateRecord[] = [
     lastUpdated: '2025-10-15',
     lastChangedBy: 'Priya Nair',
     changeReason: 'Enterprise override',
-    notes: 'Brightsky negotiated override',
+    notes: 'Negotiated override',
     estimatedRecordsAffected: 88_000,
     previousVersionIds: [],
   },
@@ -673,14 +673,14 @@ export const SERVERS: ServerRecord[] = [
   {
     id: 'srv-dc1-01',
     name: 'srv-dc1-01',
-    location: 'Brightsky data center 1',
+    location: 'Data center 1',
     cluster: 'aic-prod-a',
     gpuIds: ['gpu-1', 'gpu-2', 'gpu-3', 'gpu-4'],
   },
   {
     id: 'srv-dc1-02',
     name: 'srv-dc1-02',
-    location: 'Brightsky data center 1',
+    location: 'Data center 1',
     cluster: 'aic-prod-a',
     gpuIds: ['gpu-5', 'gpu-6', 'gpu-7', 'gpu-8'],
   },
@@ -801,7 +801,7 @@ function gpuBase(
     gpuType: 'NVIDIA H100 80GB',
     memoryGb: 80,
     serial: `BS-H100-${id.toUpperCase()}`,
-    location: 'Brightsky data center 1',
+    location: 'Data center 1',
     cluster: 'aic-prod-a',
     monitoringSource: 'AIC telemetry',
     deploymentId,
@@ -941,7 +941,7 @@ export const QUOTAS: QuotaRecord[] = [
     workspaceId: 'ws-travel',
     keyId: 'key-travel',
     alertRuleId: 'quota-80',
-    usageSource: 'Brightsky Foundry usage ingest',
+    usageSource: 'Foundry usage ingest',
     dailyUsage: [
       { day: 'Mon', value: 9200 },
       { day: 'Tue', value: 9800 },
@@ -970,7 +970,7 @@ export const QUOTAS: QuotaRecord[] = [
     workspaceId: 'ws-travel',
     keyId: 'key-travel',
     alertRuleId: 'quota-100',
-    usageSource: 'Brightsky Foundry usage ingest',
+    usageSource: 'Foundry usage ingest',
     dailyUsage: [
       { day: 'Mon', value: 720_000_000 },
       { day: 'Tue', value: 760_000_000 },
@@ -999,7 +999,7 @@ export const QUOTAS: QuotaRecord[] = [
     workspaceId: 'ws-ops',
     keyId: 'key-ops',
     alertRuleId: null,
-    usageSource: 'Brightsky Bedrock usage ingest',
+    usageSource: 'Bedrock usage ingest',
     dailyUsage: [
       { day: 'Mon', value: 1600 },
       { day: 'Tue', value: 1720 },
@@ -1057,7 +1057,7 @@ export const QUOTAS: QuotaRecord[] = [
     workspaceId: 'ws-baggage',
     keyId: 'key-baggage',
     alertRuleId: null,
-    usageSource: 'Brightsky Bedrock usage ingest',
+    usageSource: 'Bedrock usage ingest',
     dailyUsage: [
       { day: 'Mon', value: 98_000_000 },
       { day: 'Tue', value: 112_000_000 },
@@ -1086,7 +1086,7 @@ export const QUOTAS: QuotaRecord[] = [
     workspaceId: 'ws-travel',
     keyId: 'key-travel',
     alertRuleId: null,
-    usageSource: 'Brightsky Foundry usage ingest',
+    usageSource: 'Foundry usage ingest',
     dailyUsage: [
       { day: 'Mon', value: 8200 },
       { day: 'Tue', value: 8600 },

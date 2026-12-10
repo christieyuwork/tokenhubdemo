@@ -4,15 +4,12 @@
  * Figures follow Token-Ops-inventory (prices as of 6 November 2026).
  */
 
-/** Named demo client. */
-export const CLIENT_NAME = 'Brightsky';
-
-/** Primary Brightsky use case shown across the prototype. */
+/** Primary use case shown across the prototype. */
 export const PRIMARY_USE_CASE =
   'AI-powered quality inspection across multiple production lines';
 
 /** Primary routing policy for the quality-inspection demo. */
-export const PRIMARY_POLICY_NAME = 'Brightsky Quality Inspection Policy';
+export const PRIMARY_POLICY_NAME = 'Quality Inspection Policy';
 
 /** Primary routing scenario label (workload, not client name). */
 export const PRIMARY_ROUTING_SCENARIO = 'Quality inspection';
@@ -70,7 +67,7 @@ export interface ScenarioEconomics {
 }
 
 /**
- * Brightsky primary scenario.
+ * Primary quality-inspection scenario.
  * Starting: Sonnet 4.6 public cloud + one idle H100 booth.
  * Optimized: Llama 3.3 70B on two H100 servers (Lenovo infrastructure).
  */

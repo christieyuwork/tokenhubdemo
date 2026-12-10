@@ -74,7 +74,7 @@ interface TraceRow {
   steps: TraceStep[];
 }
 
-/** Canonical expanded sample — Brightsky quality-inspection trace. */
+/** Canonical expanded sample — quality-inspection trace. */
 const CH_48213_STEPS: TraceStep[] = [
   { step: 1, name: 'Request analysis', model: 'Qwen 8B', inputTokens: 300, outputTokens: 15, responseSeconds: 0.8, cost: 0.006 },
   { step: 2, name: 'Image feature extract', model: 'Llama 3.3 70B', inputTokens: 450, outputTokens: 30, responseSeconds: 1.1, cost: 0.009 },

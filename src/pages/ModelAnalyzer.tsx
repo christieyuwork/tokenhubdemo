@@ -63,7 +63,7 @@ const MODELS: ModelInfo[] = [
   },
 ];
 
-/** Brightsky starting monthly cloud spend (1M chats × 35K tokens at $6/1M Sonnet). */
+/** Starting monthly cloud spend (1M chats × 35K tokens at $6/1M Sonnet). */
 const FRONTIER_COST = brightsky.starting.cloudCost;
 
 const MODEL_OPTIONS = MODELS.map((item) => ({ value: item.id, label: item.name }));

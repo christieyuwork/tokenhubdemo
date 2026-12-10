@@ -545,8 +545,8 @@ export function ModelRegistry({ onNavigate }: ModelRegistryProps) {
                 label="Integration"
                 value={form.integration}
                 options={[
-                  { value: 'conn-foundry', label: 'Brightsky Foundry' },
-                  { value: 'conn-bedrock', label: 'Brightsky Bedrock' },
+                  { value: 'conn-foundry', label: 'Foundry' },
+                  { value: 'conn-bedrock', label: 'Bedrock' },
                   { value: 'conn-aic', label: 'AIC production' },
                 ]}
                 onValueChange={(v) => setForm((f) => ({ ...f, integration: v }))}

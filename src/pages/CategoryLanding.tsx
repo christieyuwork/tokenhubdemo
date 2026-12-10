@@ -422,7 +422,7 @@ const CATEGORIES: Record<CategoryId, CategoryDef> = {
         icon: <RefreshCw aria-hidden />,
         label: 'Last sync',
         value: '4m',
-        caption: 'Brightsky Airlines · sample data',
+        caption: 'Sample data',
       },
     ],
     features: [

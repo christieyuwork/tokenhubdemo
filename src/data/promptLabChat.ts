@@ -108,7 +108,6 @@ function matchScenario(q: string): ScenarioEconomics | undefined {
   if (q.includes('coding') || q.includes('developer') || q.includes('pgx')) return codingAgent;
   if (
     q.includes('quality') ||
-    q.includes('brightsky') ||
     q.includes('inspection') ||
     q.includes('production line')
   ) {

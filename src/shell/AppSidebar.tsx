@@ -1,10 +1,5 @@
 import { Fragment, useEffect, useState, type MouseEvent } from 'react';
-import {
-  SidebarItem,
-  SidebarNav,
-  SidebarSectionHeader,
-  SidebarSubItem,
-} from '@cake-admin/cakeand';
+import { SidebarItem, SidebarNav, SidebarSubItem } from '@cake-admin/cakeand';
 import styled from 'styled-components';
 import { AppMark } from './AppMark';
 import { Glyph, StateGlyph } from './Glyph';
@@ -101,7 +96,6 @@ export function AppSidebar({ activeSection }: AppSidebarProps) {
       collapsed={collapsed}
       onCollapsedChange={setCollapsed}
     >
-      <SidebarSectionHeader>Brightsky</SidebarSectionHeader>
       {topLinks.map((link) => (
         <SidebarItem
           key={link.value}

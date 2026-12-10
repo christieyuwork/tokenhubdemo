@@ -70,7 +70,7 @@ export function GpuRegistry() {
     gpuType: 'NVIDIA H100 80GB',
     memoryGb: 80,
     serial: '',
-    location: 'Brightsky data center 1',
+    location: 'Data center 1',
     cluster: 'aic-prod-a',
     monitoringSource: 'AIC telemetry',
     status: 'Healthy' as HealthStatus,
@@ -232,7 +232,7 @@ export function GpuRegistry() {
 
       <MetricGrid>
         <MetricCard label="Registered GPUs" value={String(rows.length)} caption={SAMPLE_DATA_NOTE} />
-        <MetricCard label="Servers" value="2" caption="Brightsky data center 1" />
+        <MetricCard label="Servers" value="2" caption="Data center 1" />
         <MetricCard
           label="Assigned GPUs"
           value={String(rows.filter((r) => r.deploymentId).length)}

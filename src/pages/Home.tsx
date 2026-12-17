@@ -181,6 +181,14 @@ const InverseHero = styled.div`
   p {
     color: var(--color-text-icon-inverse);
   }
+
+  /*
+    Hero type (42px) wraps this headline. Greeting is the next display
+    size and keeps it on one line inside the card.
+  */
+  h2 {
+    font-size: var(--type-size-greeting);
+  }
 `;
 
 const MetricsPanel = styled.div`
@@ -837,7 +845,7 @@ export function Home({ onNavigate }: HomeProps) {
               <HeroScrim />
               <InverseHero>
                 <HeroCard
-                  title="Smarter AI for all."
+                  title="Smarter Technology for All"
                   body="See how your organization uses, optimizes, and scales AI — all in one place."
                 />
               </InverseHero>
